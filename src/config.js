@@ -41,7 +41,7 @@ export const config = {
   sessionSecret: str('SESSION_SECRET', '') || crypto.randomBytes(32).toString('hex'),
   shortcutToken: str('SHORTCUT_TOKEN', ''),
   // iCloud link of the shared Shortcut (Shortcuts → Share → Copy iCloud Link). Shown on the install page.
-  shortcutIcloudUrl: str('SHORTCUT_ICLOUD_URL', ''),
+  shortcutIcloudUrl: str('SHORTCUT_ICLOUD_URL', 'https://www.icloud.com/shortcuts/0e6159f121814a8480bc8dc07936fd8b'),
 
   openaiApiKey: str('OPENAI_API_KEY', ''),
   // MOCK_MODE=auto -> mock when no API key. true -> always mock. false -> require key.

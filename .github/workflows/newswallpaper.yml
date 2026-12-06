@@ -16,6 +16,10 @@ name: NewsWallpaper
 on:
   schedule:
     - cron: '0 4,9,15 * * *'
+  # Site kodu değişince siteyi hemen yeniden yayınla (normal "check" çalışması).
+  push:
+    branches: [main]
+    paths: ['public/**', 'src/**', 'scripts/**', '.github/workflows/**']
   workflow_dispatch:
     inputs:
       action:
