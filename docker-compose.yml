@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    image: newswallpaper-ai:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+
+  # İsteğe bağlı: otomatik HTTPS (Let's Encrypt). Kullanmak için:
+  #   1) Alan adınızın DNS A kaydını sunucuya yönlendirin
+  #   2) Caddyfile içindeki alan adını düzenleyin
+  #   3) docker compose --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:

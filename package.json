@@ -1,0 +1,33 @@
+{
+  "name": "newswallpaper-ai",
+  "version": "1.0.0",
+  "description": "AI destekli otomatik haber analiz ve duvar kâğıdı uygulaması",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/",
+    "run-check": "node scripts/run-check.js",
+    "e2e": "node scripts/e2e-sample.js",
+    "build-static": "node scripts/build-static.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "aws4fetch": "^1.0.20",
+    "croner": "^11.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "fastify": "^5.12.8",
+    "openai": "^7.71.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

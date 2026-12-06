@@ -1,0 +1,95 @@
+# NewsWallpaper AI — sunucusuz, ücretsiz çalışma (GitHub Actions + GitHub Pages)
+#
+# - Günde 3 kez (07:00, 12:00, 18:00 Europe/Istanbul = 04:00, 09:00, 15:00 UTC) haberleri kontrol eder.
+# - Durum (SQLite + görseller) tek commit'lik `state` dalında saklanır (depo şişmez).
+# - Site (latest.json, latest.jpg, panel) tek commit'lik `gh-pages` dalına yazılır.
+#   Ayarlar → Pages → Source: "Deploy from a branch" → gh-pages / (root)
+# - Manuel işlemler: Actions → NewsWallpaper → Run workflow (action + target)
+#
+# Gerekli Secrets (Settings → Secrets and variables → Actions):
+#   CF_ACCOUNT_ID, CF_API_TOKEN   (Cloudflare Workers AI — ücretsiz kota)   [isteğe bağlı ama önerilir]
+#   OPENAI_API_KEY                (yalnızca ücretli OpenAI kullanmak isterseniz)
+# İsteğe bağlı Variables: IMAGE_SOURCE (hybrid|stock|ai), IMPORTANCE_THRESHOLD, HTTP_USER_AGENT
+
+name: NewsWallpaper
+
+on:
+  schedule:
+    - cron: '0 4,9,15 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Eylem'
+        type: choice
+        options: [check, select, activate, auto_on, auto_off]
+        default: check
+      target:
+        description: 'Olay no (select) veya görsel id (activate)'
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newswallpaper
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ_NAME: Europe/Istanbul
+      DATA_DIR: ${{ github.workspace }}/state
+      SITE_DIR: ${{ github.workspace }}/site
+      PUBLIC_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      NODE_ENV: production
+      ADMIN_PASSWORD: not-used-in-static-mode
+      SCHEDULER_ENABLED: 'false'
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      IMAGE_SOURCE: ${{ vars.IMAGE_SOURCE || 'hybrid' }}
+      IMPORTANCE_THRESHOLD: ${{ vars.IMPORTANCE_THRESHOLD || '70' }}
+      HTTP_USER_AGENT: ${{ vars.HTTP_USER_AGENT || format('NewsWallpaperAI/1.0 (https://github.com/{0})', github.repository) }}
+      NW_ACTION: ${{ inputs.action || 'check' }}
+      NW_TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - name: Durumu geri yükle (state dalı)
+        run: |
+          if git ls-remote --exit-code --heads origin state >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch state "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
+            rm -rf state/.git
+          else
+            mkdir -p state
+          fi
+
+      - name: Kontrol et ve siteyi üret
+        run: node scripts/build-static.js
+
+      - name: Durumu kaydet ve siteyi yayınla
+        if: always()
+        run: |
+          publish() { # $1 = folder, $2 = branch
+            [ -d "$1" ] || return 0
+            cd "$1"
+            git init --quiet -b "$2"
+            git config user.name "newswallpaper-bot"
+            git config user.email "newswallpaper-bot@users.noreply.github.com"
+            git add -A
+            git commit --quiet -m "$2: $(date -u +%Y-%m-%dT%H:%MZ)" || { cd - >/dev/null; return 0; }
+            git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$2"
+            cd - >/dev/null
+          }
+          publish state state
+          publish site gh-pages

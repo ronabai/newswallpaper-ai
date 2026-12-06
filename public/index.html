@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <title>NewsWallpaper AI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="login" class="login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand"><span class="dot"></span>NewsWallpaper AI</div>
+      <p class="muted">Yönetim paneli</p>
+      <input id="password" type="password" placeholder="Parola" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Giriş yap</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="top">
+      <div class="brand"><span class="dot"></span>NewsWallpaper AI</div>
+      <div class="top-right">
+        <span id="modeBadge" class="badge"></span>
+        <button id="logout" class="btn ghost small">Çıkış</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="phone">
+          <div class="phone-screen">
+            <img id="wallpaper" alt="Güncel duvar kâğıdı">
+            <div id="noWallpaper" class="empty hidden">Henüz duvar kâğıdı yok.<br>“Şimdi kontrol et” ile başlayın.</div>
+            <div class="clock"><div id="clockDate"></div><div id="clockTime"></div></div>
+          </div>
+        </div>
+
+        <div class="story">
+          <div id="storyMeta" class="eyebrow"></div>
+          <h1 id="headline">—</h1>
+          <p id="summary" class="summary"></p>
+          <div id="warn" class="warn hidden"></div>
+
+          <div class="score-block">
+            <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/></svg><div class="ring-val"><span id="scoreVal">–</span><small>önem</small></div></div>
+            <div id="breakdown" class="breakdown"></div>
+          </div>
+
+          <div id="sources" class="chips"></div>
+          <p id="credit" class="credit hidden"></p>
+
+          <dl class="facts">
+            <div><dt>Son güncelleme</dt><dd id="updated">–</dd></div>
+            <div><dt>Sonraki kontrol</dt><dd id="nextRun">–</dd></div>
+            <div><dt>Bugünkü maliyet</dt><dd id="costToday">–</dd></div>
+            <div><dt>iPhone son alım</dt><dd id="lastAck">–</dd></div>
+          </dl>
+
+          <div class="actions">
+            <button id="runNow" class="btn primary">Şimdi kontrol et</button>
+            <label class="switch"><input type="checkbox" id="autoToggle"><span></span>Otomatik seçim</label>
+          </div>
+          <p id="runStatus" class="muted small-text"></p>
+        </div>
+      </section>
+
+      <nav class="tabs" id="tabs">
+        <button data-tab="candidates">Adaylar</button>
+        <button data-tab="history">Geçmiş</button>
+        <button data-tab="costs">Maliyet</button>
+        <button data-tab="settings">Ayarlar</button>
+        <button data-tab="logs">Kayıtlar</button>
+      </nav>
+      <section id="panel" class="panel"></section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
