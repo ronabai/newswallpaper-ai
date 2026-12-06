@@ -102,6 +102,7 @@ For EVERY candidate, answer:
 4. Will it still matter in a few days? -> lasting_relevance
 5. Is it actually a NEW development (not analysis, opinion, explainer, anniversary or follow-up without news)? -> is_new_development
 6. Compare candidates against each other: calibrate scores relatively; ordinary daily news should score 30-60, only truly major events above 75, epochal events above 90.
+   Sudden shocks that people need to know about right now score 80+: outbreak of a war or a major military attack between states; a crash, assassination or sudden death of a head of state or a world-famous person; a market crash (e.g. Bitcoin, a major stock index or the Turkish lira moving roughly 10% or more in a day); a large deadly disaster. Routine price moves, market commentary and price predictions are ordinary news (30-60).
 
 claim_status: "confirmed" if stated as fact by an official body or several outlets; "reported" if reported by one credible outlet; "unverified" if based on rumours, unnamed claims, social media or explicitly unconfirmed.
 sensitive_type: death (a death of a notable person or deaths in an incident), war (armed conflict), disaster (natural/industrial disaster), politics (major political event), else none.
@@ -160,7 +161,8 @@ export async function analyzeCandidates(candidates) {
   if (provider === 'cloudflare') {
     const model = config.cloudflare.textModel;
     const estIn = Math.ceil((ANALYSIS_INSTRUCTIONS.length + input.length) / 3);
-    assertNeurons(neuronsFor(model, estIn, 4000), 'haber analizi');
+    // Hourly checks: keep ~1000 neurons for wallpaper images so a late breaking story still gets one.
+    assertNeurons(neuronsFor(model, estIn, 4000), 'haber analizi', 1000);
     let result;
     try {
       result = await cfRun(model, {

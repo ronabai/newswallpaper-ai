@@ -1,6 +1,7 @@
 # NewsWallpaper AI — sunucusuz, ücretsiz çalışma (GitHub Actions + GitHub Pages)
 #
-# - Günde 3 kez (07:00, 12:00, 18:00 Europe/Istanbul = 04:00, 09:00, 15:00 UTC) haberleri kontrol eder.
+# - Her saat başı haberleri kontrol eder. Yeni olay eşiği geçip mevcut olaydan belirgin şekilde önemliyse
+#   duvar kâğıdı değişir; yoksa mevcut görsel kalır (IMPORTANCE_THRESHOLD, REPLACE_MARGIN, SCORE_DECAY_PER_HOUR).
 # - Durum (SQLite + görseller) tek commit'lik `state` dalında saklanır (depo şişmez).
 # - Site (latest.json, latest.jpg, panel) tek commit'lik `gh-pages` dalına yazılır.
 #   Ayarlar → Pages → Source: "Deploy from a branch" → gh-pages / (root)
@@ -15,7 +16,7 @@ name: NewsWallpaper
 
 on:
   schedule:
-    - cron: '0 4,9,15 * * *'
+    - cron: '7 * * * *'   # her saat (dakika 7: GitHub'ın saat başı yoğunluğundan kaçınır)
   # Site kodu değişince siteyi hemen yeniden yayınla (normal "check" çalışması).
   push:
     branches: [main]

@@ -56,8 +56,8 @@ export function neuronsToday() {
   const utcStart = new Date(); utcStart.setUTCHours(0, 0, 0, 0);
   return getDb().prepare('SELECT COALESCE(SUM(units),0) AS n FROM api_usage WHERE ts >= ?').get(utcStart.toISOString()).n;
 }
-export function assertNeurons(estimate, what) {
-  const limit = config.cloudflare.dailyNeuronLimit;
+export function assertNeurons(estimate, what, reserve = 0) {
+  const limit = config.cloudflare.dailyNeuronLimit - reserve;
   const used = neuronsToday();
   if (used + estimate > limit) {
     throw new BudgetExceededError(`Ücretsiz Cloudflare kotası korunuyor (${what}): bugün ${Math.round(used)} + tahmini ${Math.round(estimate)} > ${limit} neuron`);

@@ -4,14 +4,14 @@ Bu kurulumda **sunucu yoktur** ve **hiçbir ücret ödenmez**:
 
 | Parça | Ne yapar | Neden ücretsiz |
 |---|---|---|
-| GitHub Actions | Günde 3 kez (07/12/18 İstanbul) haberleri toplar, analiz eder, duvar kâğıdını üretir | Herkese açık depolarda standart çalıştırıcılar ücretsiz |
+| GitHub Actions | Her saat haberleri toplar, analiz eder, duvar kâğıdını üretir | Herkese açık depolarda standart çalıştırıcılar ücretsiz |
 | GitHub Pages | `latest.json`, `latest.jpg` ve salt okunur paneli yayınlar | Herkese açık depolarda ücretsiz |
 | Cloudflare Workers AI *(isteğe bağlı)* | Haber analizi (Llama 3.3 70B), Türkçe/İngilizce olay birleştirme (bge-m3), savaş/afet için sembolik görsel (FLUX.1 schnell) | Günde 10.000 neuron ücretsiz; ücretsiz planda limit aşılırsa **fatura değil hata** oluşur. Sistem kendi sınırını 9.000'de tutar. |
 | Wikimedia Commons / Wikidata, NASA, Openverse | Habere uygun, **lisansı kontrol edilmiş** gerçek fotoğraflar | Ücretsiz ve anahtarsız API'ler |
 
 Cloudflare eklenmezse sistem yine çalışır: puanlama anahtar kelime sezgiseliyle yapılır, görseller telifsiz fotoğraf veya soyut tasarım olur.
 
-> Tahmini kullanım (Cloudflare): kontrol başına analiz ~500–1.000 neuron, embedding < 50, FLUX görseli ~100. Günde 3 kontrolle 10.000'in genellikle %10–30'u. Bu tahmin; gerçek değer panelde **Maliyet** sekmesinde görünür.
+> Tahmini kullanım (Cloudflare): kontrol başına analiz ~500–1.000 neuron, embedding < 50, FLUX görseli ~100. Saatlik kontrolde yeni olay gelmedikçe analiz yapılmaz; analiz kotanın en fazla 8.000'ini kullanır, kalanı görsel üretimine ayrılır. Bu tahmin; gerçek değer panelde **Maliyet** sekmesinde görünür.
 
 ## 1. Kodu GitHub'a koyun
 1. github.com'da hesap açın → **New repository** → ad: `newswallpaper-ai` → **Public**.

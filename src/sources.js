@@ -7,6 +7,7 @@ export const SOURCES = [
   { id: 'bbc-world', org: 'BBC', name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', lang: 'en', region: 'world', category: 'world', credibility: 90 },
   { id: 'bbc-business', org: 'BBC', name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/business/rss.xml', lang: 'en', region: 'world', category: 'economy', credibility: 90 },
   { id: 'bbc-science', org: 'BBC', name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', lang: 'en', region: 'world', category: 'science', credibility: 90 },
+  { id: 'coindesk', org: 'CoinDesk', name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', lang: 'en', region: 'world', category: 'economy', credibility: 75 },
   { id: 'bbc-turkce', org: 'BBC', name: 'BBC Türkçe', url: 'https://feeds.bbci.co.uk/turkce/rss.xml', lang: 'tr', region: 'tr', category: 'turkey', credibility: 90 },
   { id: 'dw-en', org: 'DW', name: 'Deutsche Welle', url: 'https://rss.dw.com/rdf/rss-en-all', lang: 'en', region: 'world', category: 'world', credibility: 88 },
   { id: 'dw-tr', org: 'DW', name: 'DW Türkçe', url: 'https://rss.dw.com/rdf/rss-tur-all', lang: 'tr', region: 'tr', category: 'turkey', credibility: 88 },
