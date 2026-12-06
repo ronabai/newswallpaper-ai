@@ -3,48 +3,27 @@
 Bu kestirmeyi **bir kez** kendi iPhone'unuzda oluşturup iCloud bağlantısıyla paylaşırsınız. Diğer kullanıcılar bunu yapmaz: kurulum sayfasındaki **iPhone'a Ekle** düğmesine dokunup **Kestirme Ekle** derler.
 
 - Kurulum sayfası: `https://ronabai.github.io/newswallpaper-ai/kur/`
-- Kestirmenin okuduğu adres: `https://ronabai.github.io/newswallpaper-ai/latest.json`
+- Kestirmenin indirdiği görsel: `https://ronabai.github.io/newswallpaper-ai/latest.jpg`
 
 > Eylem adları iOS sürümüne ve diline göre küçük farklılıklar gösterebilir; parantez içinde İngilizce adları var. Eylemleri **Eylem Ara** kutusuna adlarını yazarak bulursunuz. Değişkenleri seçmek için alana dokunup **Değişken Seç**'i kullanın.
 
-## Kestirme: "Haber Duvar Kâğıdı"
+## Kestirme: "Haber Duvar Kâğıdı" (2 eylem, ~1 dakika)
 
-Kestirmeler → **+** → üstteki adı **Haber Duvar Kâğıdı** yapın (simge önerisi: fotoğraf, renk: koyu).
+Kestirmeler → **+** → üstteki adı **Haber Duvar Kâğıdı** yapın.
 
 | # | Eylem | Ayarlar |
 |---|---|---|
-| 1 | **URL** (URL) | `https://ronabai.github.io/newswallpaper-ai/latest.json` |
-| 2 | **URL'nin İçeriğini Al** (Get Contents of URL) | Girdi: 1. adımın URL'si |
-| 3 | **Sözlük Değerini Al** (Get Dictionary Value) | Anahtar: `id` · Sözlük: *URL'nin İçeriği* |
-| 4 | **Değişkeni Ayarla** (Set Variable) | Ad: `YeniID` |
-| 5 | **Dosya Al** (Get File) | Klasör: **Kestirmeler** · Yol: `haber_son.txt` · **Bulunamazsa Hata Göster: KAPALI** |
-| 6 | **Girdiden Metin Al** (Get Text from Input) | Girdi: *Dosya* |
-| 7 | **Değişkeni Ayarla** | Ad: `EskiID` |
-| 8 | **Eğer** (If) | `EskiID` · **şudur** (is) · `YeniID` |
-| 9 | ↳ **Bu Kestirmeyi Durdur** (Stop This Shortcut) | *(Eğer bloğunun içinde.) Görsel değişmediyse hiçbir şey indirilmez.* |
-| 10 | **Eğer Sonu** (End If) | *(Değilse bloğunu silebilir veya boş bırakabilirsiniz)* |
-| 11 | **Sözlük Değerini Al** | Anahtar: `download_url` · Sözlük: *URL'nin İçeriği* (2. adım) |
-| 12 | **URL'nin İçeriğini Al** | Girdi: *Sözlük Değeri* (görsel indirilir) |
-| 13 | **Duvar Kâğıdı Fotoğrafını Ayarla** (Set Wallpaper Photo) | Girdi: 12. adım · **Kilit Ekranı** · eylemi genişletin: **Önizlemeyi Göster: KAPALI**, **Konuyu Kırp: KAPALI** |
-| 14 | **Metin** (Text) | İçerik: `YeniID` |
-| 15 | **Dosyayı Kaydet** (Save File) | Klasör: **Kestirmeler** · Alt yol: `haber_son.txt` · **Üzerine Yaz: AÇIK** · **Nereye Kaydedileceğini Sor: KAPALI** |
-| 16 | **Eğer** | `EskiID` · **değeri yok** (does not have any value) — *yalnızca ilk çalıştırmada doğru olur* |
-| 17 | ↳ **Uyarı Göster** (Show Alert) | Başlık: `Son adım: otomatik güncelleme` · Mesaj (aşağıda) · **İptal Düğmesini Göster: KAPALI** |
-| 18 | ↳ **Uygulamayı Aç** (Open App) | **Kestirmeler** |
-| 19 | **Eğer Sonu** | |
+| 1 | **URL'nin İçeriğini Al** (Get Contents of URL) | URL: `https://ronabai.github.io/newswallpaper-ai/latest.jpg` |
+| 2 | **Duvar Kâğıdı Fotoğrafını Ayarla** (Set Wallpaper Photo) | **Kilit Ekranı** · eylemi genişletin: **Önizlemeyi Göster: KAPALI**, **Konuyu Kırp: KAPALI** |
 
-17. adımdaki mesaj:
-```
-Duvar kâğıdınız güncellendi. Her gün kendiliğinden güncellenmesi için:
-Otomasyon → + → Günün Saati → 07:30, Günlük → Hemen Çalıştır → Haber Duvar Kâğıdı.
-Tamam'a dokununca Kestirmeler açılacak.
-```
+`latest.jpg` her zaman güncel görseldir; ayrıca JSON okumaya gerek yoktur. Görsel değişmediyse kestirme aynı fotoğrafı yeniden ayarlar, bunun bir zararı yoktur.
+
+Kurulum sayfası, iCloud bağlantısı henüz ayarlanmamışken bu iki adımı "Adresi Kopyala" ve "Kestirmeler'i Aç" düğmeleriyle kullanıcıya kendisi gösterir.
 
 ### Kendi telefonunuzda test
 1. Kestirmeye dokunup çalıştırın. **İnternet** ve **duvar kâğıdı** izinlerine **"Her Zaman İzin Ver"** deyin.
-2. Kilit ekranı değişmeli ve 17. adımdaki uyarı çıkmalı (ilk çalıştırma).
-3. Hemen tekrar çalıştırın: hiçbir şey olmamalı, çünkü görsel aynı ve 9. adımda duruyor.
-4. **iOS 18 notu:** 13. adım ara ara `extensionKit error 2` hatası verirse, 13. adımı alt alta bir kez daha ekleyin.
+2. Kilit ekranı değişmeli.
+3. **iOS 18 notu:** 2. adım ara ara `extensionKit error 2` hatası verirse, 2. adımı alt alta bir kez daha ekleyin.
 
 ## Paylaşma ve kurulum sayfasına bağlama
 1. Kestirmeler'de **Haber Duvar Kâğıdı**'na uzun basın → **Paylaş** → **iCloud Bağlantısını Kopyala** (Copy iCloud Link).

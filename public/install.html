@@ -39,6 +39,20 @@
           <h2>Kestirmeyi ekleyin</h2>
           <p>Düğmeye dokunun, açılan ekranda <b>“Kestirme Ekle”</b> deyin.</p>
           <a id="addBtn" class="btn primary i-cta hidden" href="#">iPhone'a Ekle</a>
+          <div id="manual" class="i-manual hidden">
+            <p>Kestirmeyi 1 dakikada kendiniz oluşturun:</p>
+            <ol class="i-mini">
+              <li><b>Adresi Kopyala</b>'ya, ardından <b>Kestirmeler'i Aç</b>'a dokunun.</li>
+              <li><b>Eylem Ekle</b> → <b>URL'nin İçeriğini Al</b> eylemini ekleyin. URL alanına basılı tutup <b>Yapıştır</b> deyin.</li>
+              <li>Altına <b>Duvar Kâğıdı Fotoğrafını Ayarla</b> eylemini ekleyin. <b>Kilit Ekranı</b>'nı seçin; eylemi açıp <b>Önizlemeyi Göster</b> ve <b>Konuyu Kırp</b>'ı kapatın.</li>
+              <li>Üstteki adı <b>Haber Duvar Kâğıdı</b> yapın ve <b>Bitti</b>'ye dokunun.</li>
+            </ol>
+            <div class="i-btnrow">
+              <button id="copyBtn" class="btn primary" type="button">Adresi Kopyala</button>
+              <a class="btn" href="shortcuts://create-shortcut">Kestirmeler'i Aç</a>
+            </div>
+            <p class="muted i-small">Adres: <span id="imgUrl" class="i-url"></span></p>
+          </div>
           <p id="notReady" class="i-soon hidden">Kurulum bağlantısı hazırlanıyor. Kısa süre sonra tekrar bakın.</p>
         </div>
       </li>
@@ -53,12 +67,12 @@
         <span class="i-num">3</span>
         <div>
           <h2>Otomatik güncellemeyi açın <span class="i-time">30 sn</span></h2>
-          <p>Kestirme ilk çalışmada sizi buraya yönlendirir:</p>
+          <p>Kestirmeler'de şu yolu izleyin:</p>
           <div class="i-path">
             <span>Otomasyon</span><span>+</span><span>Günün Saati</span><span>07:30 · Günlük</span><span>Hemen Çalıştır</span><span>Haber Duvar Kâğıdı</span>
           </div>
           <a class="btn i-cta-secondary" href="shortcuts://">Kestirmeler'i Aç</a>
-          <p class="muted i-small">İsterseniz aynısını 12:30 ve 18:30 için de ekleyin. Görsel değişmediyse hiçbir şey indirilmez.</p>
+          <p class="muted i-small">İsterseniz aynısını 12:30 ve 18:30 için de ekleyin.</p>
         </div>
       </li>
     </ol>
@@ -74,7 +88,7 @@
       </details>
       <details>
         <summary>Hangi verilerim kullanılıyor?</summary>
-        <p>Hiçbiri. Kestirme yalnızca güncel görseli indirir ve en son hangi görseli kurduğunu telefonunuzda küçük bir dosyada saklar. Hesap, konum veya kişisel bilgi istenmez.</p>
+        <p>Hiçbiri. Kestirme yalnızca güncel görseli indirip duvar kâğıdı yapar. Hesap, konum veya kişisel bilgi istenmez.</p>
       </details>
       <details>
         <summary>Görseller nereden geliyor?</summary>

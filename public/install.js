@@ -14,11 +14,28 @@ tick(); setInterval(tick, 15000);
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (!isIOS) { $('notIphone').classList.remove('hidden'); $('pageUrl').textContent = location.href; }
 
+// No shared iCloud link yet: let the user build the 2-action shortcut themselves.
+function showManual(url) {
+  $('imgUrl').textContent = url;
+  $('manual').classList.remove('hidden');
+  const btn = $('copyBtn');
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch {
+      const r = document.createRange(); r.selectNodeContents($('imgUrl'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+    }
+    btn.textContent = 'Kopyalandı ✓';
+  };
+}
+
 try {
   const info = await (await fetch('install.json', { cache: 'no-store' })).json();
   if (info.shortcutUrl && ICLOUD.test(info.shortcutUrl)) {
     $('addBtn').href = info.shortcutUrl;
     $('addBtn').classList.remove('hidden');
+  } else if (info.previewUrl) {
+    showManual(new URL(info.previewUrl.split('?')[0], location.href).href);
   } else {
     $('notReady').classList.remove('hidden');
   }
