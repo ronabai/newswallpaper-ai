@@ -242,12 +242,13 @@ export async function runCheck({ trigger = 'manual', collect = true, collectOpti
       const turkishOk = (e) => e.analysis_mode !== 'heuristic' || !events.has(e.id) || events.get(e.id).some((a) => a.lang === 'tr');
       const best = scored.find((e) => e.eligible === 1 && turkishOk(e));
       if (!best) return finish('ok', 'Doğrulama şartlarını sağlayan (ve Türkçe başlıklı) aday yok', base);
-      if (best.final_score < threshold) return finish('ok', `En iyi aday (${best.final_score}) eşiğin (${threshold}) altında; duvar kâğıdı değişmedi`, base);
-
       const cur = currentWallpaper();
+      const curUntranslated = cur?.event && !turkishOk(cur.event);
+      if (best.final_score < threshold && !curUntranslated) return finish('ok', `En iyi aday (${best.final_score}) eşiğin (${threshold}) altında; duvar kâğıdı değişmedi`, base);
+
       if (cur?.event && sameEvent(best, cur.event)) return finish('ok', `En önemli olay hâlâ mevcut duvar kâğıdı (#${cur.event.id}); yeniden üretilmedi`, base);
       // A current wallpaper with an untranslated (English) headline is replaced by any eligible Turkish one.
-      if (cur?.selection && turkishOk(cur.event)) {
+      if (cur?.selection && !curUntranslated) {
         const hours = (Date.now() - new Date(cur.selection.selected_at).getTime()) / 3600_000;
         const effective = (cur.selection.score ?? 0) - Number(getSetting('score_decay_per_hour')) * hours;
         const margin = Number(getSetting('replace_margin'));
