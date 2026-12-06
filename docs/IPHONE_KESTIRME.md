@@ -1,5 +1,7 @@
 # iPhone Kestirmeler (Shortcuts) Kurulum Rehberi
 
+> **Kullanıcılar için kısa yol:** https://ronabai.github.io/newswallpaper-ai/kur/ → **iPhone'a Ekle** → **Kestirme Ekle** → bir kez çalıştırıp izin verin → tek otomasyon. Aşağıdaki elle kurulum yalnızca paylaşılan bağlantıyı kullanmak istemeyenler içindir. Yöneticinin paylaşılabilir kestirmeyi bir kez oluşturması: [KESTIRME_OLUSTURMA.md](KESTIRME_OLUSTURMA.md).
+
 Bu rehber, NewsWallpaper AI sunucusundaki güncel görseli iPhone duvar kâğıdı olarak **Apple'ın desteklediği tek yöntemle**, yani Kestirmeler uygulamasındaki **"Set Wallpaper Photo / Duvar Kâğıdı Fotoğrafını Ayarla"** eylemiyle ayarlar.
 
 ## Önce bilmeniz gerekenler (iOS kısıtlamaları — gizlemiyoruz)

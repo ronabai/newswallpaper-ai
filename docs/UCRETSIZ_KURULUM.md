@@ -63,14 +63,14 @@ Statik panel salt okunurdur; düğmeler sizi şu sayfaya götürür: **Actions �
 | Otomatik seçimi kapat / aç | `auto_off` / `auto_on` | – |
 
 ## 7. iPhone
-[IPHONE_KESTIRME.md](IPHONE_KESTIRME.md) rehberini izleyin; 1. adımdaki URL olarak `latest.json` adresini kullanın. GitHub Pages'te `SHORTCUT_TOKEN` desteklenmez, çünkü site herkese açıktır (içerik de zaten herkese açık haberler ve fotoğraflardır).
+Paylaşılabilir kestirmeyi bir kez oluşturun: [KESTIRME_OLUSTURMA.md](KESTIRME_OLUSTURMA.md). iCloud bağlantısını `SHORTCUT_ICLOUD_URL` değişkenine yazdıktan sonra kullanıcılar yalnızca `https://KULLANICI.github.io/newswallpaper-ai/kur/` sayfasından **iPhone'a Ekle** der. GitHub Pages'te `SHORTCUT_TOKEN` desteklenmez, çünkü site herkese açıktır (içerik de zaten herkese açık haberler ve fotoğraflardır).
 
 ## Bilmeniz gerekenler (dürüst liste)
 - **Zamanlama gecikmesi:** GitHub zamanlanmış görevleri yoğunlukta 10–30 dk gecikebilir. iPhone otomasyonunu 07:30 / 12:30 / 18:30'a kurun.
 - **Önbellek:** GitHub Pages dosyaları ~10 dakika önbelleğe alabilir.
 - **Hareketsiz depo:** GitHub, uzun süre etkinlik olmayan depolarda zamanlanmış görevleri durdurabilir (eski belgelerde 60 gün). Durursa GitHub e-posta gönderir; Actions sayfasından tek tıkla yeniden etkinleştirilir.
 - **Depo herkese açık:** Kod, haber başlıkları ve görseller görünür. API anahtarları **Secrets** içinde gizli kalır.
-- **Test durumu:** Yayınlama adımı yerel bir git deposunda simüle edildi (iki çalıştırma, dallar tek commit'te kalıyor). **Gerçek GitHub ve Cloudflare hesaplarıyla henüz çalıştırılmadı.** GitHub'ın `GITHUB_TOKEN` ile yapılan push'tan sonra Pages'i yeniden derlediği beklenir; site güncellenmiyorsa Actions sekmesinde "pages build and deployment" iş akışına bakın.
+- **Test durumu:** GitHub Actions + Pages gerçek depoda çalıştırıldı ve doğrulandı (her çalıştırmadan sonra site kendiliğinden güncelleniyor). **Cloudflare gerçek hesapla henüz denenmedi.** Site güncellenmezse Actions sekmesindeki "pages build and deployment" iş akışına bakın.
 
 ## Görsel kuralları (hybrid)
 | Haber türü | Görsel |

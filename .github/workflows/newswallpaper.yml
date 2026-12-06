@@ -9,7 +9,7 @@
 # Gerekli Secrets (Settings → Secrets and variables → Actions):
 #   CF_ACCOUNT_ID, CF_API_TOKEN   (Cloudflare Workers AI — ücretsiz kota)   [isteğe bağlı ama önerilir]
 #   OPENAI_API_KEY                (yalnızca ücretli OpenAI kullanmak isterseniz)
-# İsteğe bağlı Variables: IMAGE_SOURCE (hybrid|stock|ai), IMPORTANCE_THRESHOLD, HTTP_USER_AGENT
+# İsteğe bağlı Variables: SHORTCUT_ICLOUD_URL (kurulum sayfasındaki "iPhone'a Ekle"), IMAGE_SOURCE (hybrid|stock|ai), IMPORTANCE_THRESHOLD, HTTP_USER_AGENT
 
 name: NewsWallpaper
 
@@ -52,6 +52,7 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       IMAGE_SOURCE: ${{ vars.IMAGE_SOURCE || 'hybrid' }}
       IMPORTANCE_THRESHOLD: ${{ vars.IMPORTANCE_THRESHOLD || '70' }}
+      SHORTCUT_ICLOUD_URL: ${{ vars.SHORTCUT_ICLOUD_URL }}
       HTTP_USER_AGENT: ${{ vars.HTTP_USER_AGENT || format('NewsWallpaperAI/1.0 (https://github.com/{0})', github.repository) }}
       NW_ACTION: ${{ inputs.action || 'check' }}
       NW_TARGET: ${{ inputs.target }}

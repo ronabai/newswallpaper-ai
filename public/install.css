@@ -1,0 +1,42 @@
+/* Install page (mobile first). Tokens come from styles.css */
+body.install {
+  background: radial-gradient(900px 520px at 50% -12%, #2a2112 0%, transparent 62%), var(--bg);
+  min-height: 100vh;
+}
+.i-wrap { max-width: 560px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px 48px; }
+.i-hero h1 { font-size: clamp(30px, 8.5vw, 42px); line-height: 1.06; letter-spacing: -0.03em; margin: 22px 0 12px; }
+.i-lead { color: #b9bcc2; font-size: 17px; line-height: 1.5; margin: 0; }
+
+.i-preview { margin: 30px 0 8px; text-align: center; }
+.i-phone {
+  position: relative; width: 62%; max-width: 250px; aspect-ratio: 9 / 19.5; margin: 0 auto; border-radius: 38px; padding: 8px;
+  background: linear-gradient(145deg, #2a2d33, #121418); box-shadow: 0 30px 90px -20px rgba(0,0,0,.85), 0 0 0 1px #2c3036 inset; overflow: hidden;
+}
+.i-phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 31px; display: block; background: #000; }
+.i-clock { position: absolute; top: 8%; left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.45); pointer-events: none; }
+#pDate { font-size: 11px; font-weight: 600; opacity: .9; }
+#pTime { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.i-caption { font-size: 13px; margin: 14px 0 0; min-height: 18px; }
+
+.i-note { background: #241a0a; border: 1px solid #4d3b17; color: #f2cd8a; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; margin: 18px 0 0; }
+.i-url { word-break: break-all; color: #fff; }
+
+.i-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.i-step { display: grid; grid-template-columns: 34px 1fr; gap: 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 18px 16px; }
+.i-num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--card); border: 1px solid var(--line); color: var(--accent); }
+.i-step h2 { font-size: 18px; margin: 4px 0 6px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.i-step p { margin: 0; color: #b9bcc2; font-size: 15px; line-height: 1.5; }
+.i-time { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; }
+.i-cta { display: block; text-align: center; text-decoration: none; font-size: 17px; padding: 15px 18px; border-radius: 14px; margin-top: 14px; }
+.i-cta-secondary { display: inline-block; text-decoration: none; margin-top: 12px; }
+.i-soon { color: var(--accent) !important; margin-top: 12px !important; font-weight: 600; }
+.i-small { font-size: 13px !important; margin-top: 10px !important; }
+.i-path { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.i-path span { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.i-path span:not(:last-child)::after { content: "›"; margin-left: 8px; color: var(--muted); }
+
+.i-faq { margin: 30px 0 0; display: grid; gap: 8px; }
+.i-faq details { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.i-faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.i-faq p { color: #b9bcc2; font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+.i-foot { text-align: center; margin-top: 28px; font-size: 14px; }

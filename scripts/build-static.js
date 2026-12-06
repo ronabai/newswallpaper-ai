@@ -15,7 +15,7 @@ process.env.SCHEDULER_ENABLED = 'false';
 const { config, ROOT, aiProvider } = await import('../src/config.js');
 const { getDb, closeDb, setSetting } = await import('../src/db.js');
 const { runCheck, currentWallpaper, createWallpaperForEvent, activateImage } = await import('../src/pipeline.js');
-const { wallpaperPayload, panelSnapshot } = await import('../src/exportdata.js');
+const { wallpaperPayload, panelSnapshot, installInfo } = await import('../src/exportdata.js');
 const { localImagePath, imagesDir } = await import('../src/storage.js');
 const { log } = await import('../src/logger.js');
 
@@ -64,7 +64,7 @@ for (const f of fs.readdirSync(imagesDir())) {
 // ---- write the static site
 fs.rmSync(siteDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(siteDir, 'images'), { recursive: true });
-for (const f of ['app.js', 'styles.css', 'icon.svg']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(siteDir, f));
+for (const f of ['app.js', 'styles.css', 'icon.svg', 'install.html', 'install.css', 'install.js']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(siteDir, f));
 const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('<html lang="tr">', '<html lang="tr" data-mode="static">');
 fs.writeFileSync(path.join(siteDir, 'index.html'), html);
 fs.writeFileSync(path.join(siteDir, '.nojekyll'), '');
@@ -86,6 +86,10 @@ if (cur && fs.existsSync(localImagePath(cur.image))) {
 const nextRun = new Cron(config.scheduleCron, { timezone: config.timezone, paused: true }).nextRun()?.toISOString() ?? null;
 const repoUrl = process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}` : null;
 fs.writeFileSync(path.join(siteDir, 'data.json'), JSON.stringify(panelSnapshot({ nextRun, repoUrl })));
+fs.writeFileSync(path.join(siteDir, 'install.json'), JSON.stringify(installInfo({ previewUrl: cur ? `latest.jpg?v=${cur.image.id}` : null })));
+// short, easy-to-type address: <site>/kur/
+fs.mkdirSync(path.join(siteDir, 'kur'), { recursive: true });
+fs.writeFileSync(path.join(siteDir, 'kur', 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../install.html"><title>NewsWallpaper AI</title><a href="../install.html">iPhone’a Ekle</a>');
 
 closeDb(); // checkpoints the WAL so the state branch holds a single consistent .db file
 for (const f of ['newswallpaper.db-wal', 'newswallpaper.db-shm']) fs.rmSync(path.join(config.dataDir, f), { force: true });

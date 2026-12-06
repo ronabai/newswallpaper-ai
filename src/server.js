@@ -12,7 +12,7 @@ import { costSummary } from './costs.js';
 import { startScheduler, nextRun } from './scheduler.js';
 import { imagesDir, localImagePath } from './storage.js';
 import { SOURCES } from './sources.js';
-import { wallpaperPayload, eventDto, candidatesData, historyData, modeInfo } from './exportdata.js';
+import { wallpaperPayload, eventDto, candidatesData, historyData, modeInfo, installInfo } from './exportdata.js';
 import { log } from './logger.js';
 
 export async function buildServer() {
@@ -39,6 +39,13 @@ export async function buildServer() {
     allowedPath: (p) => /^\/[\w-]+\.jpg$/.test(p) });
 
   app.get('/health', async () => ({ ok: true, mock: isMock(), running: isRunning() }));
+
+  // public install page data (preview only when the wallpaper endpoint is not token-protected)
+  app.get('/install.json', async (req, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return installInfo({ previewUrl: config.shortcutToken ? null : '/api/wallpaper/latest.jpg' });
+  });
+  app.get('/kur', async (req, reply) => reply.redirect('/install.html'));
 
   // ------------------------------------------------------------ public: iPhone Shortcut
   const wallpaperJson = (cur) => wallpaperPayload(cur, {

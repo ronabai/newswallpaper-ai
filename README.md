@@ -143,7 +143,9 @@ Yeni kaynak eklemek için `src/sources.js`'e bir satır eklemeniz yeterli. Lisan
 Günde 3 kontrol + en fazla 1–2 yeni görsel ≈ **ayda $3–10**. Fiyatlar `src/costs.js`'te ve `PRICING_JSON` ile güncellenebilir.
 
 ## iPhone kurulumu
-→ **[docs/IPHONE_KESTIRME.md](docs/IPHONE_KESTIRME.md)**
+- **Kullanıcılar:** https://ronabai.github.io/newswallpaper-ai/kur/ → **iPhone'a Ekle** → **Kestirme Ekle** → bir kez çalıştır ve izin ver → tek otomasyon.
+- **Yönetici (bir kez):** paylaşılabilir kestirmeyi oluşturun → **[docs/KESTIRME_OLUSTURMA.md](docs/KESTIRME_OLUSTURMA.md)**
+- Ayrıntılı açıklama ve iOS kısıtlamaları: **[docs/IPHONE_KESTIRME.md](docs/IPHONE_KESTIRME.md)**
 
 ## Durum: ne gerçekten çalışıyor, ne doğrulanmadı
 
@@ -159,9 +161,9 @@ Günde 3 kontrol + en fazla 1–2 yeni görsel ≈ **ayda $3–10**. Fiyatlar `s
 | Bütçe kilidi, maliyet kaydı | ✅ Testli |
 | Telifsiz fotoğraf kaynakları (Wikidata/Commons, NASA, Openverse) ve lisans filtresi | ✅ Canlı API'lerle denendi (Buffett: kamu malı, Huang: CC BY-SA 4.0, Hormuz: CC BY 3.0; NC/ND reddediliyor) |
 | Statik panel (GitHub Pages modu) | ✅ Tarayıcıda denendi |
-| `state` / `gh-pages` yayınlama adımı | ✅ Yerel git deposunda simüle edildi |
+| GitHub Actions + Pages (ücretsiz mod) | ✅ Gerçek GitHub'da çalıştırıldı (2 başarılı çalıştırma, site her çalıştırmada kendiliğinden güncelleniyor): https://ronabai.github.io/newswallpaper-ai/ |
+| Kurulum sayfası (`/kur/`, "iPhone'a Ekle") | ✅ Tarayıcıda denendi; düğme `SHORTCUT_ICLOUD_URL` ayarlanınca etkinleşir |
 | **Cloudflare Workers AI** | ⚠️ Belgelere göre yazıldı, gerçek SDK yanıt biçimini taklit eden sahte ağla test edildi; **gerçek hesapla çalıştırılmadı**. FLUX'un boyut parametresi belgelenmediği için kare görsel varsayıldı. |
-| **GitHub Actions iş akışı** | ⚠️ Gerçek GitHub'da **çalıştırılmadı** (hesap gerekli). |
 | **OpenAI analiz / embedding / görsel çağrıları** | ⚠️ Kod yolu, gerçek SDK yanıt biçimini taklit eden sahte istemciyle test edildi. **Gerçek API anahtarıyla çalıştırılmadı** (geliştirme ortamında anahtar yoktu). İlk gerçek kullanımda `npm run e2e` ile doğrulayın. |
 | **Cloudflare R2** | ⚠️ Kod yazıldı, kimlik bilgisi olmadığı için **test edilmedi**. Boşken yerel disk kullanılır (test edildi). |
 | **Docker imajı** | ⚠️ Dockerfile/compose hazır, geliştirme makinesinde Docker olmadığı için **derlenmedi**. |

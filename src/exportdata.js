@@ -1,6 +1,6 @@
 // Shared read models: used by the live server API and by the static (GitHub Pages) build.
 import { getDb, getAllSettings, parseJson } from './db.js';
-import { config, aiProvider } from './config.js';
+import { config, aiProvider, validIcloudShortcut } from './config.js';
 import { currentWallpaper, eventArticles } from './pipeline.js';
 import { costSummary } from './costs.js';
 import { publicImageUrl } from './storage.js';
@@ -92,5 +92,15 @@ export function panelSnapshot({ nextRun = null, repoUrl = null } = {}) {
     logs: db.prepare("SELECT ts, level, scope, message FROM logs WHERE level IN ('warn','error') ORDER BY id DESC LIMIT 50").all(),
     lastAck: null,
     sources: SOURCES.map((s) => ({ id: s.id, name: s.name, disabled: Boolean(s.disabled), note: s.note || null })),
+  };
+}
+
+/** Data for the public install page. */
+export function installInfo({ previewUrl = null } = {}) {
+  const cur = currentWallpaper();
+  return {
+    shortcutUrl: validIcloudShortcut(config.shortcutIcloudUrl),
+    previewUrl: cur ? previewUrl : null,
+    headline: cur?.event?.headline_tr || null,
   };
 }
