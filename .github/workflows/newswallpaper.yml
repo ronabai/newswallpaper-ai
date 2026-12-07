@@ -35,14 +35,14 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: newswallpaper
-  cancel-in-progress: false
+  actions: write   # zincir: bir sonraki saatlik çalışmayı başlatmak için
 
 jobs:
   run:
     runs-on: ubuntu-latest
+    concurrency:   # aynı anda tek kontrol (durum dalı çakışmasın); bekleyen "next" işi bunu tutmaz
+      group: newswallpaper
+      cancel-in-progress: false
     timeout-minutes: 20
     env:
       TZ_NAME: Europe/Istanbul
@@ -99,3 +99,27 @@ jobs:
           }
           publish state state
           publish site gh-pages
+
+  # GitHub'ın zamanlayıcısı (cron) ücretsiz depolarda saatlerce gecikebiliyor veya çalışmayı atlayabiliyor.
+  # Bu yüzden her çalışma bir sonraki saat başını (+7 dk) bekler ve yeni çalışmayı kendisi başlatır.
+  # Aynı anda birden fazla çalışma bekliyorsa (cron, push, elle) yalnızca EN YENİSİ zinciri sürdürür; çift zincir oluşmaz.
+  # cron yedek olarak kalır: zincir koparsa bir sonraki cron çalışması zinciri yeniden başlatır.
+  next:
+    needs: run
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Sonraki saatlik kontrolü başlat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          now=$(date -u +%s); wait=$(( (now / 3600 + 1) * 3600 + 420 - now ))
+          [ "$wait" -gt 3900 ] && wait=3900
+          echo "Sonraki kontrol $wait sn sonra"; sleep "$wait"
+          newest=$(gh api "repos/$REPO/actions/workflows/newswallpaper.yml/runs?per_page=30"             --jq '[.workflow_runs[] | select(.status != "completed") | .id] | max // 0')
+          if [ "$newest" -gt "$RUN_ID" ]; then echo "Daha yeni bir çalışma ($newest) zinciri sürdürüyor"; exit 0; fi
+          gh workflow run newswallpaper.yml --repo "$REPO" --ref main -f action=check
+          echo "Sonraki çalışma başlatıldı"
