@@ -101,6 +101,7 @@ export function installInfo({ previewUrl = null } = {}) {
   return {
     shortcutUrl: validIcloudShortcut(config.shortcutIcloudUrl),
     shortcutTopUrl: validIcloudShortcut(config.shortcutTopIcloudUrl),
+    pushUrl: /^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(config.pushUrl) ? config.pushUrl : null,
     previewUrl: cur ? previewUrl : null,
     headline: cur?.event?.headline_tr || null,
   };

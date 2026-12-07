@@ -45,6 +45,8 @@ export const config = {
   // "Günün 5 haberi" shortcut (Photo Shuffle album). Empty until the shared shortcut exists.
   shortcutTopIcloudUrl: str('SHORTCUT_TOP_ICLOUD_URL', ''),
   topCount: num('TOP_COUNT', 5),
+  // Push notification service (workers/push). Empty = no notification option on the install page.
+  pushUrl: str('PUSH_URL', 'https://newswallpaper-push.ronabai.workers.dev').replace(/\/$/, ''),
   topMinScore: num('TOP_MIN_SCORE', 50),
 
   openaiApiKey: str('OPENAI_API_KEY', ''),

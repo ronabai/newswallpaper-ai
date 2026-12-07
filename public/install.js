@@ -14,6 +14,49 @@ tick(); setInterval(tick, 15000);
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (!isIOS) { $('notIphone').classList.remove('hidden'); $('pageUrl').textContent = location.href; }
 
+// ---- Push notifications (iOS 16.4+: only from the Home Screen web app)
+const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64uToBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+
+async function setupPush(pushUrl) {
+  const msg = (t) => { $('nMsg').textContent = t; };
+  const show = (id) => { for (const x of ['nAddHome', 'nEnable', 'nOn']) $(x).classList.toggle('hidden', x !== id); };
+  if (!pushUrl) { $('notifyStep').classList.add('hidden'); return; }
+  if (isIOS && !standalone) { show('nAddHome'); return; }
+  if (!pushSupported) { show(null); msg('Bu tarayıcı bildirimleri desteklemiyor. iPhone\'da iOS 16.4 veya sonrası gerekir.'); return; }
+  const reg = await navigator.serviceWorker.register('sw.js');
+  const current = await reg.pushManager.getSubscription();
+  show(current && Notification.permission === 'granted' ? 'nOn' : 'nEnable');
+
+  $('nEnable').onclick = async () => {
+    try {
+      msg('');
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { msg('İzin verilmedi. Ayarlar → Bildirimler → NewsWallpaper bölümünden açabilirsiniz.'); return; }
+      const { publicKey } = await (await fetch(`${pushUrl}/vapid`)).json();
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(publicKey) });
+      const r = await fetch(`${pushUrl}/subscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) });
+      if (!r.ok) throw new Error(`Kayıt başarısız (${r.status})`);
+      show('nOn'); msg('');
+    } catch (e) { msg(`Bildirimler açılamadı: ${e.message}`); }
+  };
+  $('nTest').onclick = async () => {
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) { show('nEnable'); return; }
+    const r = await fetch(`${pushUrl}/test`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+    msg(r.ok ? 'Test bildirimi gönderildi; birkaç saniye içinde gelmeli.' : r.status === 429 ? 'Biraz bekleyip tekrar deneyin.' : `Gönderilemedi (${r.status}).`);
+  };
+  $('nOff').onclick = async () => {
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      await fetch(`${pushUrl}/unsubscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+      await sub.unsubscribe();
+    }
+    show('nEnable'); msg('Bildirimler kapatıldı.');
+  };
+}
+
 // No shared iCloud link yet: let the user build the 2-action shortcut themselves.
 function showManual(url) {
   $('imgUrl').textContent = url;
@@ -44,6 +87,7 @@ try {
   } else {
     $('notReady').classList.remove('hidden');
   }
+  setupPush(info.pushUrl).catch((e) => { $('nMsg').textContent = `Bildirim kurulumu başarısız: ${e.message}`; });
   if (info.previewUrl) {
     const img = $('preview');
     img.onload = () => img.classList.remove('hidden');

@@ -70,7 +70,7 @@ for (const f of fs.readdirSync(imagesDir())) {
 // ---- write the static site
 fs.rmSync(siteDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(siteDir, 'images'), { recursive: true });
-for (const f of ['app.js', 'styles.css', 'icon.svg', 'install.html', 'install.css', 'install.js']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(siteDir, f));
+for (const f of ['app.js', 'styles.css', 'icon.svg', 'install.html', 'install.css', 'install.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(siteDir, f));
 const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('<html lang="tr">', '<html lang="tr" data-mode="static">');
 fs.writeFileSync(path.join(siteDir, 'index.html'), html);
 fs.writeFileSync(path.join(siteDir, '.nojekyll'), '');
@@ -103,6 +103,19 @@ fs.writeFileSync(path.join(siteDir, 'top.json'), JSON.stringify({
   generated_at: new Date().toISOString(),
   items: topReady.map((t, i) => ({ rank: i + 1, id: t.image.id, headline: t.event.headline_tr, score: t.event.final_score, category: t.event.category, url: `${base}/top/${i + 1}.jpg` })),
 }, null, 2));
+
+// Push service input (workers/push reads this every 5 minutes): the current wallpaper and breaking (80+) stories.
+{
+  const since = new Date(Date.now() - 6 * 3600_000).toISOString();
+  const breaking = db.prepare(`SELECT id, headline_tr, final_score, analysis_mode, article_ids FROM events WHERE eligible = 1 AND merged_into IS NULL
+    AND headline_tr IS NOT NULL AND final_score >= 80 AND last_published >= ? AND analysis_mode != 'heuristic' ORDER BY final_score DESC LIMIT 5`).all(since);
+  fs.writeFileSync(path.join(siteDir, 'notify.json'), JSON.stringify({
+    generated_at: new Date().toISOString(),
+    url: `${base}/`,
+    wallpaper: cur ? { id: cur.image.id, event_id: cur.event?.id ?? null, headline: cur.event?.headline_tr ?? null } : null,
+    breaking: breaking.map((e) => ({ id: e.id, headline: e.headline_tr, score: e.final_score })),
+  }, null, 2));
+}
 
 // short, easy-to-type address: <site>/kur/
 fs.mkdirSync(path.join(siteDir, 'kur'), { recursive: true });

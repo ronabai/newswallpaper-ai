@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="install.css">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body class="install">
   <main class="i-wrap">
@@ -74,6 +77,27 @@
           <a class="btn i-cta-secondary" href="shortcuts://">Kestirmeler'i Aç</a>
           <div class="i-path i-times"><span>07:30</span><span>12:30</span><span>18:30</span></div>
           <p class="muted i-small">Daha sık güncellenmesini isterseniz <b>Günün Saati</b> yerine <b>Uygulama → Açıldığında</b> seçip sık kullandığınız bir uygulamayı (ör. WhatsApp) seçin: o uygulamayı her açtığınızda duvar kâğıdı güncellenir.</p>
+        </div>
+      </li>
+      <li class="i-step" id="notifyStep">
+        <span class="i-num">4</span>
+        <div>
+          <h2>Son dakika bildirimleri <span class="i-time">isteğe bağlı</span></h2>
+          <p>Gündem değiştiğinde ve çok önemli bir gelişme olduğunda telefonunuza bildirim gelsin.</p>
+          <div id="nAddHome" class="hidden">
+            <p class="i-small">iPhone'da bildirim için sayfayı bir kez ana ekrana eklemeniz gerekir:</p>
+            <div class="i-path"><span>Paylaş <b>⬆︎</b></span><span>Ana Ekrana Ekle</span><span>Ekle</span></div>
+            <p class="muted i-small">Sonra ana ekrandaki <b>NewsWallpaper</b> simgesini açıp buradaki düğmeye dokunun.</p>
+          </div>
+          <button id="nEnable" class="btn primary i-cta hidden" type="button">Bildirimlere izin ver</button>
+          <div id="nOn" class="hidden">
+            <p class="i-ok">Bildirimler açık ✓</p>
+            <div class="i-btnrow">
+              <button id="nTest" class="btn" type="button">Test bildirimi</button>
+              <button id="nOff" class="btn" type="button">Kapat</button>
+            </div>
+          </div>
+          <p id="nMsg" class="muted i-small"></p>
         </div>
       </li>
     </ol>
