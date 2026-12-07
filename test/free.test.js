@@ -20,7 +20,7 @@ const { config } = await import('../src/config.js');
 const ai = await import('../src/ai.js');
 const stock = await import('../src/stockimages.js');
 const { chooseVisual } = await import('../src/visuals.js');
-const { runCheck, currentWallpaper } = await import('../src/pipeline.js');
+const { runCheck, currentWallpaper, refreshTopEvents } = await import('../src/pipeline.js');
 const { getDb } = await import('../src/db.js');
 const { neuronsToday, costSummary } = await import('../src/costs.js');
 const { mockArt } = await import('../src/image.js');
@@ -129,6 +129,23 @@ test('full free pipeline: Cloudflare analysis (string JSON) + NASA archive photo
   const s = costSummary(1);
   assert.equal(s.today, 0, 'no money spent');
   assert.ok(neuronsToday() > 0 && neuronsToday() < 1000, `neurons ${neuronsToday()}`);
+});
+
+test('günün haberleri: current wallpaper first, distinct events, current wallpaper unchanged', async () => {
+  const before = currentWallpaper();
+  // extra (fictional) events derived from the current one
+  const db = getDb(); const base = db.prepare('SELECT * FROM events WHERE id = ?').get(before.event.id);
+  const add = (id, score, headline) => { const row = { ...base, id, final_score: score, headline_tr: headline, title: headline, article_ids: '[]', last_published: new Date().toISOString() };
+    const cols = Object.keys(row); db.prepare(`INSERT INTO events(${cols.join(',')}) VALUES(${cols.map(() => '?').join(',')})`).run(...cols.map((c) => row[c])); };
+  add(901, 70, 'Birinci örnek gelişme'); add(902, 65, 'İkinci örnek gelişme'); add(903, 60, 'Üçüncü örnek gelişme'); add(904, 30, 'Önemsiz örnek gelişme');
+  const top = await refreshTopEvents(5);
+  assert.equal(top.length, 4); // current + 3 others above TOP_MIN_SCORE; the low-score one is left out
+  assert.equal(top[0].event.id, before.event.id);
+  assert.equal(new Set(top.map((t) => t.event.id)).size, top.length);
+  assert.ok(top.every((t) => t.event.eligible === 1 && t.image?.id));
+  assert.equal(currentWallpaper().image.id, before.image.id, 'top list must not change the wallpaper');
+  const again = await refreshTopEvents(5);
+  assert.deepEqual(again.map((t) => t.image.id), top.map((t) => t.image.id), 'images are reused, not regenerated');
 });
 
 test('wars and disasters never get a real photo (hybrid -> AI symbolic image, contained)', async () => {

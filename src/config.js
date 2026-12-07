@@ -42,6 +42,10 @@ export const config = {
   shortcutToken: str('SHORTCUT_TOKEN', ''),
   // iCloud link of the shared Shortcut (Shortcuts → Share → Copy iCloud Link). Shown on the install page.
   shortcutIcloudUrl: str('SHORTCUT_ICLOUD_URL', 'https://www.icloud.com/shortcuts/0e6159f121814a8480bc8dc07936fd8b'),
+  // "Günün 5 haberi" shortcut (Photo Shuffle album). Empty until the shared shortcut exists.
+  shortcutTopIcloudUrl: str('SHORTCUT_TOP_ICLOUD_URL', ''),
+  topCount: num('TOP_COUNT', 5),
+  topMinScore: num('TOP_MIN_SCORE', 50),
 
   openaiApiKey: str('OPENAI_API_KEY', ''),
   // MOCK_MODE=auto -> mock when no API key. true -> always mock. false -> require key.

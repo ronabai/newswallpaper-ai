@@ -62,6 +62,7 @@ jobs:
       IMAGE_SOURCE: ${{ vars.IMAGE_SOURCE || 'hybrid' }}
       IMPORTANCE_THRESHOLD: ${{ vars.IMPORTANCE_THRESHOLD || '70' }}
       SHORTCUT_ICLOUD_URL: ${{ vars.SHORTCUT_ICLOUD_URL }}
+      SHORTCUT_TOP_ICLOUD_URL: ${{ vars.SHORTCUT_TOP_ICLOUD_URL }}
       HTTP_USER_AGENT: ${{ vars.HTTP_USER_AGENT || format('NewsWallpaperAI/1.0 (https://github.com/{0})', github.repository) }}
       NW_ACTION: ${{ inputs.action || 'check' }}
       NW_TARGET: ${{ inputs.target }}

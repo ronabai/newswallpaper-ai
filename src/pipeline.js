@@ -136,6 +136,16 @@ function sameEvent(evA, evB) {
 export async function createWallpaperForEvent(eventId, { mode = 'auto', force = false } = {}) {
   const db = getDb();
   const ev = getEvent(eventId);
+  const { image, generated } = await ensureImageForEvent(eventId, { force });
+  db.prepare('INSERT INTO selections(event_id, image_id, selected_at, score, mode) VALUES(?,?,?,?,?)').run(eventId, image.id, nowIso(), ev.final_score, mode);
+  setSetting('current_image_id', image.id);
+  return { image, generated };
+}
+
+/** The wallpaper image for an event: reused if it exists, otherwise made once. Does not change the current wallpaper. */
+export async function ensureImageForEvent(eventId, { force = false } = {}) {
+  const db = getDb();
+  const ev = getEvent(eventId);
   if (!ev) throw new Error(`Olay bulunamadı: ${eventId}`);
   if (!ev.headline_tr) throw new Error('Olay henüz analiz edilmedi');
 
@@ -162,9 +172,40 @@ export async function createWallpaperForEvent(eventId, { mode = 'auto', force = 
     generated = true;
     log.info('pipeline', `Yeni duvar kâğıdı üretildi: ${id} (${vis.source_type}: ${vis.credit || vis.model}, ${(vis.cost || 0).toFixed(4)})`);
   }
-  db.prepare('INSERT INTO selections(event_id, image_id, selected_at, score, mode) VALUES(?,?,?,?,?)').run(eventId, image.id, nowIso(), ev.final_score, mode);
-  setSetting('current_image_id', image.id);
   return { image, generated };
+}
+
+/**
+ * "Günün 5 haberi" for the Photo Shuffle shortcut: the current wallpaper first, then the highest-scoring other
+ * eligible events of the last 36 hours (score >= TOP_MIN_SCORE). Without AI only events with Turkish coverage count.
+ * Stores the image ids in the setting top_image_ids and returns [{ event, image }].
+ */
+export async function refreshTopEvents(n = config.topCount) {
+  const db = getDb();
+  const since = new Date(Date.now() - 36 * 3600_000).toISOString();
+  const cur = currentWallpaper();
+  const rows = db.prepare(`SELECT id FROM events WHERE eligible = 1 AND merged_into IS NULL AND headline_tr IS NOT NULL
+    AND last_published >= ? AND final_score >= ? ORDER BY final_score DESC LIMIT 40`).all(since, config.topMinScore);
+  const picked = [];
+  if (cur?.event) picked.push(cur.event.id);
+  for (const { id } of rows) {
+    if (picked.length >= n) break;
+    const ev = getEvent(id);
+    if (picked.includes(id) || picked.some((p) => sameEvent(getEvent(p), ev))) continue;
+    if (ev.analysis_mode === 'heuristic' && !eventArticles(ev).some((a) => a.lang === 'tr')) continue;
+    picked.push(id);
+  }
+  const out = [];
+  for (const id of picked) {
+    try {
+      const image = cur?.event?.id === id ? cur.image : (await ensureImageForEvent(id)).image;
+      out.push({ event: getEvent(id), image });
+    } catch (e) {
+      log.warn('pipeline', `Günün haberleri: olay #${id} için görsel üretilemedi: ${e.message}`);
+    }
+  }
+  setSetting('top_image_ids', JSON.stringify(out.map((x) => x.image.id)));
+  return out;
 }
 
 export function activateImage(imageId) {

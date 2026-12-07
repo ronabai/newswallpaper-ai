@@ -100,6 +100,7 @@ export function installInfo({ previewUrl = null } = {}) {
   const cur = currentWallpaper();
   return {
     shortcutUrl: validIcloudShortcut(config.shortcutIcloudUrl),
+    shortcutTopUrl: validIcloudShortcut(config.shortcutTopIcloudUrl),
     previewUrl: cur ? previewUrl : null,
     headline: cur?.event?.headline_tr || null,
   };

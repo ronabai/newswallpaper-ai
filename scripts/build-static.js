@@ -14,7 +14,7 @@ import { Cron } from 'croner';
 process.env.SCHEDULER_ENABLED = 'false';
 const { config, ROOT, aiProvider } = await import('../src/config.js');
 const { getDb, closeDb, setSetting } = await import('../src/db.js');
-const { runCheck, currentWallpaper, createWallpaperForEvent, activateImage } = await import('../src/pipeline.js');
+const { runCheck, currentWallpaper, createWallpaperForEvent, activateImage, refreshTopEvents } = await import('../src/pipeline.js');
 const { wallpaperPayload, panelSnapshot, installInfo } = await import('../src/exportdata.js');
 const { localImagePath, imagesDir } = await import('../src/storage.js');
 const { log } = await import('../src/logger.js');
@@ -51,11 +51,17 @@ try {
   exitCode = 1;
 }
 
+// ---- "Günün 5 haberi" (Photo Shuffle shortcut)
+let top = [];
+try { top = await refreshTopEvents(); console.log(`Günün haberleri: ${top.length}`); }
+catch (e) { log.error('static', 'Günün haberleri hazırlanamadı', e); }
+
 // ---- prune old image files in the state folder (DB rows stay; a pruned image is regenerated if ever needed)
 const db = getDb();
 const keep = new Set(db.prepare('SELECT id FROM images ORDER BY created_at DESC LIMIT ?').all(KEEP_IMAGES).map((r) => r.id));
 const cur = currentWallpaper();
 if (cur) keep.add(cur.image.id);
+for (const t of top) keep.add(t.image.id);
 for (const f of fs.readdirSync(imagesDir())) {
   const id = f.replace(/(\.raw)?\.(jpg|png)$/, '');
   if (!keep.has(id)) fs.rmSync(path.join(imagesDir(), f));
@@ -87,6 +93,17 @@ const nextRun = new Cron(config.scheduleCron, { timezone: config.timezone, pause
 const repoUrl = process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}` : null;
 fs.writeFileSync(path.join(siteDir, 'data.json'), JSON.stringify(panelSnapshot({ nextRun, repoUrl })));
 fs.writeFileSync(path.join(siteDir, 'install.json'), JSON.stringify(installInfo({ previewUrl: cur ? `latest.jpg?v=${cur.image.id}` : null })));
+// Günün haberleri: always top/1..TOP_COUNT.jpg (fewer events -> the list repeats) so the shortcut never gets a 404.
+const topReady = top.filter((t) => fs.existsSync(localImagePath(t.image)));
+fs.mkdirSync(path.join(siteDir, 'top'), { recursive: true });
+if (topReady.length) {
+  for (let i = 0; i < config.topCount; i++) fs.copyFileSync(localImagePath(topReady[i % topReady.length].image), path.join(siteDir, 'top', `${i + 1}.jpg`));
+}
+fs.writeFileSync(path.join(siteDir, 'top.json'), JSON.stringify({
+  generated_at: new Date().toISOString(),
+  items: topReady.map((t, i) => ({ rank: i + 1, id: t.image.id, headline: t.event.headline_tr, score: t.event.final_score, category: t.event.category, url: `${base}/top/${i + 1}.jpg` })),
+}, null, 2));
+
 // short, easy-to-type address: <site>/kur/
 fs.mkdirSync(path.join(siteDir, 'kur'), { recursive: true });
 fs.writeFileSync(path.join(siteDir, 'kur', 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../install.html"><title>NewsWallpaper AI</title><a href="../install.html">iPhone’a Ekle</a>');

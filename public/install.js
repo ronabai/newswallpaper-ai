@@ -31,6 +31,11 @@ function showManual(url) {
 
 try {
   const info = await (await fetch('install.json', { cache: 'no-store' })).json();
+  // "Günün 5 haberi" (Photo Shuffle) appears only once its shared shortcut exists.
+  if (info.shortcutTopUrl && ICLOUD.test(info.shortcutTopUrl)) {
+    $('addTopBtn').href = info.shortcutTopUrl;
+    $('topOption').classList.remove('hidden');
+  }
   if (info.shortcutUrl && ICLOUD.test(info.shortcutUrl)) {
     $('addBtn').href = info.shortcutUrl;
     $('addBtn').classList.remove('hidden');
