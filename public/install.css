@@ -55,3 +55,27 @@ body.install {
 .i-times span { color: var(--accent); }
 
 .i-ok { color: #7bd88f !important; font-weight: 600; margin-top: 12px !important; }
+
+/* guided setup */
+.i-start { margin: 22px 0 0; text-align: center; }
+.i-start .i-cta { font-size: 19px; padding: 17px 18px; }
+.i-link { background: none; border: 0; color: var(--accent); font: inherit; font-size: 15px; font-weight: 600; padding: 12px 4px; cursor: pointer; display: block; margin: 6px auto 0; }
+.i-sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+.i-sheet-card { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; padding: 20px 20px 16px; max-width: 520px; width: 100%; margin: 0 auto; }
+.i-sheet-card h2 { margin: 0 0 10px; font-size: 20px; }
+.i-sheet-x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 28px; line-height: 1; padding: 6px 10px; cursor: pointer; }
+.i-big { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 16px; line-height: 1.45; color: #e8e6e1; }
+.i-share { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #0a84ff; color: #fff; font-size: 15px; vertical-align: middle; }
+.i-arrow { text-align: center; font-size: 44px; color: var(--accent); margin-top: 8px; animation: i-bounce 1.1s ease-in-out infinite; }
+@keyframes i-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .i-arrow { animation: none; } }
+.i-wizard { margin: 24px 0 0; }
+.i-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.i-dots span { width: 28px; height: 4px; border-radius: 4px; background: var(--line); }
+.i-dots span.on { background: var(--accent); }
+.i-screen { display: none; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px; }
+.i-screen.active { display: block; }
+.i-screen h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.01em; }
+.i-screen p { margin: 0; color: #b9bcc2; font-size: 16px; line-height: 1.5; }
+.i-screen .i-cta { margin-top: 16px; }
+.i-cta { width: 100%; box-sizing: border-box; }

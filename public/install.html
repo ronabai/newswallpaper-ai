@@ -35,6 +35,65 @@
       Bu sayfayı <b>iPhone'unuzda Safari</b> ile açın. Adres: <span id="pageUrl" class="i-url"></span>
     </div>
 
+    <!-- Safari on iPhone: one button, then a guide to Add to Home Screen (iOS has no API to open that sheet). -->
+    <section id="start" class="i-start hidden">
+      <button id="startBtn" class="btn primary i-cta" type="button">Kur</button>
+      <p class="muted i-small">Kurulum yaklaşık 1 dakika: ana ekrana ekleyin, sonra uygulama sizi adım adım götürür.</p>
+      <button id="classicBtn" class="i-link" type="button">Ana ekrana eklemeden yalnızca duvar kâğıdı →</button>
+    </section>
+
+    <div id="a2hs" class="i-sheet hidden" role="dialog" aria-labelledby="a2hsTitle">
+      <div class="i-sheet-card">
+        <button id="a2hsClose" class="i-sheet-x" type="button" aria-label="Kapat">×</button>
+        <h2 id="a2hsTitle">Ana ekrana ekleyin</h2>
+        <ol class="i-big">
+          <li>Aşağıdaki <b>Paylaş</b> <span class="i-share">⬆︎</span> düğmesine dokunun <span class="muted">(görünmüyorsa <b>•••</b> → Paylaş)</span></li>
+          <li><b>Ana Ekrana Ekle</b> <span class="muted">(Add to Home Screen)</span></li>
+          <li>Sağ üstte <b>Ekle</b>, sonra ana ekrandaki <b>NewsWallpaper</b> simgesini açın</li>
+        </ol>
+      </div>
+      <div class="i-arrow" aria-hidden="true">↓</div>
+    </div>
+
+    <!-- Opened from the Home Screen: a wizard, one decision per screen. -->
+    <section id="wizard" class="i-wizard hidden" aria-live="polite">
+      <div class="i-dots"><span data-dot="notify"></span><span data-dot="shortcut"></span><span data-dot="auto"></span></div>
+
+      <div class="i-screen" data-screen="notify">
+        <h2>Son dakika bildirimleri</h2>
+        <p>Gündem değiştiğinde ve çok önemli bir gelişme olduğunda haber verelim mi?</p>
+        <button id="wNotify" class="btn primary i-cta" type="button">Bildirimlere izin ver</button>
+        <button class="i-link" data-next type="button">Şimdi değil</button>
+        <p id="wNotifyMsg" class="muted i-small"></p>
+      </div>
+
+      <div class="i-screen" data-screen="shortcut">
+        <h2>Duvar kâğıdını ekleyin</h2>
+        <p>Açılan ekranda <b>Kestirme Ekle</b> deyin. Sonra kestirmeye bir kez dokunup <b>Her Zaman İzin Ver</b> deyin: duvar kâğıdınız hemen değişir.</p>
+        <a id="wShortcut" class="btn primary i-cta" href="#">iPhone'a Ekle</a>
+        <button id="wShortcutDone" class="btn i-cta hidden" data-next type="button">Ekledim, devam →</button>
+      </div>
+
+      <div class="i-screen" data-screen="auto">
+        <h2>Günde 3 kez güncellensin</h2>
+        <p>Kestirmeler'de <b>Otomasyon</b> → <b>+</b> → <b>Günün Saati</b> → saat · <b>Günlük</b> → <b>Hemen Çalıştır</b> → <b>Haber Duvar Kâğıdı</b>. Bunu şu saatler için yapın:</p>
+        <div class="i-path i-times"><span>07:30</span><span>12:30</span><span>18:30</span></div>
+        <a class="btn i-cta" href="shortcuts://">Kestirmeler'i Aç</a>
+        <button class="btn primary i-cta" data-next type="button">Bitti</button>
+      </div>
+
+      <div class="i-screen" data-screen="done">
+        <h2>Hazırsınız ✓</h2>
+        <p>Önemli bir gelişme olduğunda duvar kâğıdınız güncellenir<span id="wDoneNotify"></span>.</p>
+        <div id="wNotifyCtl" class="i-btnrow hidden">
+          <button id="wTest" class="btn" type="button">Test bildirimi</button>
+          <button id="wOff" class="btn" type="button">Bildirimleri kapat</button>
+        </div>
+        <p id="wDoneMsg" class="muted i-small"></p>
+        <button id="wRestart" class="i-link" type="button">Kurulumu baştan göster</button>
+      </div>
+    </section>
+
     <ol class="i-steps">
       <li class="i-step">
         <span class="i-num">1</span>
