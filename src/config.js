@@ -66,6 +66,7 @@ export const config = {
     accountId: str('CF_ACCOUNT_ID', ''),
     apiToken: str('CF_API_TOKEN', ''),
     textModel: str('CF_TEXT_MODEL', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
+    analysisBatch: num('CF_ANALYSIS_BATCH', 3), // larger batches sometimes come back empty
     embeddingModel: str('CF_EMBEDDING_MODEL', '@cf/baai/bge-m3'),
     imageModel: str('CF_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell'),
     imageSteps: num('CF_IMAGE_STEPS', 8),

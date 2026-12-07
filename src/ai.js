@@ -119,6 +119,13 @@ image_prompt (English): a concrete, event-specific SYMBOLIC scene for a cinemati
 
 Respond with JSON only: {"events":[...]} with one object per candidate.`;
 
+/** Some models leak words in other scripts (e.g. "Rusya'nın金融"): keep Turkish text clean. */
+const cleanTr = (s) => String(s || '')
+  .replace(/[Ѐ-ӿ֐-ۿ฀-๿぀-ヿ㐀-鿿가-힯豈-﫿]+/g, ' ')
+  .replace(/\s{2,}/g, ' ')
+  .replace(/\s+([,.;:!?])/g, '$1')
+  .trim();
+
 function normalizeAnalysis(parsed, candidates) {
   const byIndex = new Map();
   for (const e of parsed?.events || []) {
@@ -133,8 +140,8 @@ function normalizeAnalysis(parsed, candidates) {
       claim_status: ['confirmed', 'reported', 'unverified'].includes(e.claim_status) ? e.claim_status : 'unverified',
       sensitive_type: ['none', 'death', 'war', 'disaster', 'politics'].includes(e.sensitive_type) ? e.sensitive_type : 'none',
       is_new: e.is_new_development !== false,
-      headline_tr: truncate(String(e.headline_tr || ''), 90),
-      summary_tr: truncate(String(e.summary_tr || ''), 320),
+      headline_tr: truncate(cleanTr(e.headline_tr), 90),
+      summary_tr: truncate(cleanTr(e.summary_tr), 320),
       image_prompt: truncate(String(e.image_prompt || ''), 700),
       subject_entities: strList(e.subject_entities, 3, 80),
       image_terms: strList(e.image_search_terms, 4, 60),
@@ -157,9 +164,39 @@ function analysisInput(candidates) {
 export async function analyzeCandidates(candidates) {
   const provider = aiProvider();
   if (provider === 'none') return { mode: 'heuristic', results: null };
+  if (provider === 'github') return { mode: 'github', results: await githubAnalyze(candidates) };
   const input = analysisInput(candidates);
 
-  if (provider === 'cloudflare') {
+  if (provider === 'cloudflare') return { mode: 'cloudflare', results: await cfAnalyze(candidates) };
+
+  // OpenAI
+  return openaiAnalyze(input, candidates);
+}
+
+/**
+ * Workers AI (Llama 3.3 JSON mode) sometimes answers a whole batch with {"events":[]} when one item trips it up.
+ * So: small batches, then every candidate still missing is asked alone.
+ */
+async function cfAnalyze(candidates) {
+  const size = Math.max(1, config.cloudflare.analysisBatch);
+  const results = new Map();
+  const ask = async (batch) => { for (const [k, v] of await cfAnalyzeBatch(batch)) results.set(k, v); };
+  try {
+    for (let i = 0; i < candidates.length; i += size) {
+      const batch = candidates.slice(i, i + size);
+      await ask(batch);
+      if (batch.length > 1) for (const c of batch.filter((c) => !results.has(c.index))) await ask([c]);
+    }
+  } catch (e) {
+    if (!results.size) throw e; // keep what was analysed (e.g. quota reached half-way)
+    log.warn('ai', `Cloudflare: kalan adaylar analiz edilemedi: ${e.message}`);
+  }
+  return results;
+}
+
+async function cfAnalyzeBatch(candidates) {
+  const input = analysisInput(candidates);
+  {
     const model = config.cloudflare.textModel;
     const estIn = Math.ceil((ANALYSIS_INSTRUCTIONS.length + input.length) / 3);
     // Hourly checks: keep ~1000 neurons for wallpaper images so a late breaking story still gets one.
@@ -184,12 +221,11 @@ export async function analyzeCandidates(candidates) {
     let parsed;
     try { parsed = typeof raw === 'string' ? JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, '')) : raw; }
     catch { throw new Error('Cloudflare analiz yanıtı geçerli JSON değil'); }
-    return { mode: 'cloudflare', results: normalizeAnalysis(parsed, candidates) };
+    return normalizeAnalysis(parsed, candidates);
   }
+}
 
-  if (provider === 'github') return { mode: 'github', results: await githubAnalyze(candidates) };
-
-  // OpenAI
+async function openaiAnalyze(input, candidates) {
   assertBudget(config.analysisCostEstimateUsd, 'haber analizi');
   const body = {
     model: config.analysisModel,
