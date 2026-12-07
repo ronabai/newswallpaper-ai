@@ -50,7 +50,7 @@ export function modeInfo() {
   const p = aiProvider();
   return {
     mock: p === 'none', provider: p, imageSource: config.imageSource,
-    analysisModel: p === 'cloudflare' ? config.cloudflare.textModel : p === 'openai' ? config.analysisModel : 'sezgisel',
+    analysisModel: p === 'cloudflare' ? config.cloudflare.textModel : p === 'openai' ? config.analysisModel : p === 'github' ? config.githubModels.model : 'sezgisel',
     imageModel: p === 'cloudflare' ? config.cloudflare.imageModel : p === 'openai' ? config.imageModel : 'yok',
     storage: 'Yerel disk', schedule: config.scheduleCron, timezone: config.timezone,
   };

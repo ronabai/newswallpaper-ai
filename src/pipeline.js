@@ -203,7 +203,8 @@ export async function runCheck({ trigger = 'manual', collect = true, collectOpti
       // 4. cheap pre-score, then AI analysis only for the top candidates
       const ranked = [...events.entries()].map(([id, arts]) => ({ id, arts, pre: preScore(arts) })).sort((a, b) => b.pre - a.pre);
       const top = ranked.slice(0, config.maxCandidatesForAI);
-      const needAnalysis = top.filter(({ id, arts }) => { const ev = getEvent(id); return !ev.analyzed_at || ev.analysis_sig !== analysisSig(arts); });
+      // Re-analyse when coverage changed, or when an AI provider is now available for a heuristic-only analysis.
+      const needAnalysis = top.filter(({ id, arts }) => { const ev = getEvent(id); return !ev.analyzed_at || ev.analysis_sig !== analysisSig(arts) || (ev.analysis_mode === 'heuristic' && !isMock()); });
 
       let ai = { mode: 'heuristic', results: null };
       if (needAnalysis.length) {

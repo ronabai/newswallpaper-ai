@@ -9,7 +9,7 @@ Bu kurulumda **sunucu yoktur** ve **hiçbir ücret ödenmez**:
 | Cloudflare Workers AI *(isteğe bağlı)* | Haber analizi (Llama 3.3 70B), Türkçe/İngilizce olay birleştirme (bge-m3), savaş/afet için sembolik görsel (FLUX.1 schnell) | Günde 10.000 neuron ücretsiz; ücretsiz planda limit aşılırsa **fatura değil hata** oluşur. Sistem kendi sınırını 9.000'de tutar. |
 | Wikimedia Commons / Wikidata, NASA, Openverse | Habere uygun, **lisansı kontrol edilmiş** gerçek fotoğraflar | Ücretsiz ve anahtarsız API'ler |
 
-Cloudflare eklenmezse sistem yine çalışır: puanlama anahtar kelime sezgiseliyle yapılır, görseller telifsiz fotoğraf veya soyut tasarım olur.
+Cloudflare eklenmezse haber analizi ve Türkçe başlıklar **GitHub Models** ile yapılır: iş akışının kendi token'ı kullanılır (`permissions: models: read`), ek hesap veya anahtar gerekmez, ücretsiz kotayla sınırlıdır (varsayılan model `openai/gpt-4.1-mini`, adaylar 5'erli gruplar hâlinde). GitHub Models görsel üretmez; savaş/afet haberlerinde soyut tasarım kullanılır. GitHub Models da kullanılamazsa puanlama anahtar kelime sezgiseliyle yapılır.
 
 > Tahmini kullanım (Cloudflare): kontrol başına analiz ~500–1.000 neuron, embedding < 50, FLUX görseli ~100. Saatlik kontrolde yeni olay gelmedikçe analiz yapılmaz; analiz kotanın en fazla 8.000'ini kullanır, kalanı görsel üretimine ayrılır. Bu tahmin; gerçek değer panelde **Maliyet** sekmesinde görünür.
 

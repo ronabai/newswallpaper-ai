@@ -1,6 +1,7 @@
 // AI integration with two interchangeable providers:
 //   openai     — Responses API (strict JSON schema), Embeddings, Images API (paid)
 //   cloudflare — Workers AI REST API: Llama 3.3 70B JSON mode, bge-m3 embeddings, FLUX.1 schnell (free daily allocation)
+//   github     — GitHub Models chat completions (free, rate-limited; analysis only — no embeddings, no images)
 // All news content is passed as clearly delimited UNTRUSTED DATA; the model is told never to follow
 // instructions inside it, and every output field is re-validated and clamped in code.
 import OpenAI from 'openai';
@@ -186,6 +187,8 @@ export async function analyzeCandidates(candidates) {
     return { mode: 'cloudflare', results: normalizeAnalysis(parsed, candidates) };
   }
 
+  if (provider === 'github') return { mode: 'github', results: await githubAnalyze(candidates) };
+
   // OpenAI
   assertBudget(config.analysisCostEstimateUsd, 'haber analizi');
   const body = {
@@ -209,10 +212,53 @@ export async function analyzeCandidates(candidates) {
   return { mode: 'openai', results: normalizeAnalysis(JSON.parse(res.output_text), candidates) };
 }
 
+// ------------------------------------------------------------------ GitHub Models
+async function githubChat(messages, withSchema) {
+  const { token, model, endpoint } = config.githubModels;
+  const body = { model, messages, temperature: 0.2, max_tokens: 4000,
+    response_format: withSchema ? { type: 'json_schema', json_schema: { name: 'event_analysis', schema: ANALYSIS_SCHEMA, strict: true } } : { type: 'json_object' } };
+  const res = await httpFetch(endpoint, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
+  });
+  const text = await res.text();
+  if (!res.ok) { const e = new Error(`GitHub Models HTTP ${res.status}: ${text.slice(0, 300)}`); e.status = res.status; throw e; }
+  return JSON.parse(text);
+}
+
+/** Small batches: the free tier limits input tokens per request. */
+async function githubAnalyze(candidates) {
+  const { model, batchSize } = config.githubModels;
+  const results = new Map();
+  for (let i = 0; i < candidates.length; i += Math.max(1, batchSize)) {
+    const batch = candidates.slice(i, i + Math.max(1, batchSize)).map((c) => ({ ...c, articles: c.articles.slice(0, 4) }));
+    const messages = [{ role: 'system', content: ANALYSIS_INSTRUCTIONS }, { role: 'user', content: analysisInput(batch) }];
+    let out;
+    try {
+      try { out = await githubChat(messages, true); }
+      catch (e) { if (e.status === 400) out = await githubChat(messages, false); else throw e; } // model without json_schema support
+    } catch (e) {
+      recordUsage({ kind: 'analysis', model, ok: false, error: e.message, cost_usd: 0 });
+      if (results.size) { log.warn('ai', 'GitHub Models: kalan adaylar analiz edilemedi', e.message); break; }
+      throw e;
+    }
+    const u = out.usage || {};
+    recordUsage({ kind: 'analysis', model, input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0, cost_usd: 0 });
+    const raw = out.choices?.[0]?.message?.content || '';
+    let parsed;
+    try { parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, '')); }
+    catch { throw new Error('GitHub Models analiz yanıtı geçerli JSON değil'); }
+    for (const [k, v] of normalizeAnalysis(parsed, batch)) results.set(k, v);
+  }
+  return results;
+}
+
 // ------------------------------------------------------------------ embeddings
 export async function embedTexts(texts) {
   const provider = aiProvider();
-  if (provider === 'none' || !config.embeddingsEnabled || !texts.length) return null;
+  if (provider === 'none' || provider === 'github' || !config.embeddingsEnabled || !texts.length) return null;
   const input = texts.map((t) => truncate(t, 1500));
   const model = provider === 'cloudflare' ? config.cloudflare.embeddingModel : config.embeddingModel;
   try {
@@ -256,13 +302,13 @@ export function buildImagePrompt(event) {
 }
 
 /** True when an AI provider that can generate images is configured. */
-export const canGenerateImages = () => aiProvider() !== 'none';
+export const canGenerateImages = () => !['none', 'github'].includes(aiProvider());
 
 /** Returns { buffer, cost, units, model, prompt, mock, fit } — fit: 'cover' (made for 9:16) | 'contain' (square). */
 export async function generateImage(event) {
   const prompt = buildImagePrompt(event);
   const provider = aiProvider();
-  if (provider === 'none') return { buffer: null, cost: 0, units: 0, model: 'abstract', prompt, mock: true, fit: 'cover' };
+  if (provider === 'none' || provider === 'github') return { buffer: null, cost: 0, units: 0, model: 'abstract', prompt, mock: true, fit: 'cover' };
 
   if (provider === 'cloudflare') {
     const { imageModel: model, imageSteps } = config.cloudflare;

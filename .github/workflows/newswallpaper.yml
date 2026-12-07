@@ -36,6 +36,7 @@ on:
 permissions:
   contents: write
   actions: write   # zincir: bir sonraki saatlik çalışmayı başlatmak için
+  models: read     # GitHub Models: ücretsiz yapay zekâ analizi (ek anahtar gerekmez)
 
 jobs:
   run:
@@ -55,6 +56,8 @@ jobs:
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      # Cloudflare/OpenAI anahtarı yoksa analiz için GitHub Models kullanılır (iş akışının kendi token'ı).
+      GITHUB_MODELS_TOKEN: ${{ github.token }}
       IMAGE_SOURCE: ${{ vars.IMAGE_SOURCE || 'hybrid' }}
       IMPORTANCE_THRESHOLD: ${{ vars.IMPORTANCE_THRESHOLD || '70' }}
       SHORTCUT_ICLOUD_URL: ${{ vars.SHORTCUT_ICLOUD_URL }}

@@ -53,7 +53,14 @@ export const config = {
   imageGenSize: str('IMAGE_GEN_SIZE', '1152x2048'), // 9:16, both edges multiples of 16
   imageQuality: str('IMAGE_QUALITY', 'medium'),
 
-  // AI provider: auto | openai | cloudflare | none
+  // GitHub Models (free, rate-limited): inside GitHub Actions the workflow's own GITHUB_TOKEN works (permissions: models: read).
+  githubModels: {
+    token: str('GITHUB_MODELS_TOKEN', ''),
+    model: str('GITHUB_MODELS_MODEL', 'openai/gpt-4.1-mini'),
+    endpoint: str('GITHUB_MODELS_ENDPOINT', 'https://models.github.ai/inference/chat/completions'),
+    batchSize: num('GITHUB_MODELS_BATCH', 5), // free tier: ~8k input tokens per request
+  },
+  // AI provider: auto | openai | cloudflare | github | none
   aiProvider: str('AI_PROVIDER', 'auto'),
   cloudflare: {
     accountId: str('CF_ACCOUNT_ID', ''),
@@ -105,14 +112,15 @@ export const config = {
 
 const cfReady = () => Boolean(config.cloudflare.accountId && config.cloudflare.apiToken);
 
-/** Which AI backend is active: 'openai' | 'cloudflare' | 'none' (heuristic analysis, no generated images). */
+/** Which AI backend is active: 'openai' | 'cloudflare' | 'github' | 'none' (heuristic analysis, no generated images). */
 export function aiProvider() {
   if (config.mockMode === 'true') return 'none';
   const p = config.aiProvider;
-  if (p === 'openai' || p === 'cloudflare' || p === 'none') return p;
+  if (p === 'openai' || p === 'cloudflare' || p === 'github' || p === 'none') return p;
   if (config.mockMode === 'false') return config.openaiApiKey ? 'openai' : 'cloudflare';
   if (config.openaiApiKey) return 'openai';
   if (cfReady()) return 'cloudflare';
+  if (config.githubModels.token) return 'github';
   return 'none';
 }
 
