@@ -36,7 +36,8 @@ on:
 permissions:
   contents: write
   actions: write   # zincir: bir sonraki saatlik çalışmayı başlatmak için
-  models: read     # GitHub Models: ücretsiz yapay zekâ analizi (ek anahtar gerekmez)
+  models: read     # GitHub Models (yalnızca AI_PROVIDER=github ile)
+  issues: write    # sağlık kontrolü: sorun olunca kayıt açar, düzelince kapatır
 
 jobs:
   run:
@@ -84,6 +85,7 @@ jobs:
           fi
 
       - name: Kontrol et ve siteyi üret
+        id: build
         run: node scripts/build-static.js
 
       - name: Durumu kaydet ve siteyi yayınla
@@ -102,6 +104,38 @@ jobs:
           }
           publish state state
           publish site gh-pages
+
+      # Sağlık kontrolü: sorun varsa "sistem-sagligi" etiketli bir kayıt (issue) açılır; depo sahibine
+      # bildirim/e-posta gider. Sorun sürdükçe yeni kayıt açılmaz; düzelince kayıt kendiliğinden kapanır.
+      - name: Sağlık kontrolü
+        if: always() && github.ref == 'refs/heads/main'
+        id: health
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: node scripts/health.js | tee health.md
+
+      - name: Sağlık bildirimi
+        if: always() && github.ref == 'refs/heads/main' && steps.health.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          UNHEALTHY: ${{ steps.health.outputs.unhealthy }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create sistem-sagligi --color d93f0b --description "Otomatik sağlık kontrolü" --force >/dev/null
+          open=$(gh issue list --label sistem-sagligi --state open --json number --jq '.[0].number // empty')
+          printf '\n\n[Çalışma kaydı](%s)\n' "$RUN_URL" >> health.md
+          if [ "$UNHEALTHY" = "true" ]; then
+            if [ -z "$open" ]; then
+              printf '\n@%s — NewsWallpaper otomatik sağlık kontrolü bir sorun buldu.\n' "$OWNER" >> health.md
+              gh issue create --title "NewsWallpaper: sistemde sorun var" --label sistem-sagligi --body-file health.md
+            else
+              echo "Açık sağlık kaydı (#$open) zaten var; yeni kayıt açılmadı."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "$(cat health.md)"
+          fi
 
   # GitHub'ın zamanlayıcısı (cron) ücretsiz depolarda saatlerce gecikebiliyor veya çalışmayı atlayabiliyor.
   # Bu yüzden her çalışma bir sonraki saat başını (+7 dk) bekler ve yeni çalışmayı kendisi başlatır.
