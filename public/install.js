@@ -92,6 +92,9 @@ async function setupWizard(info) {
   for (const sel of ['.i-steps', '.i-faq', '#topOption']) document.querySelector(sel)?.classList.add('hidden');
   document.querySelector('.i-lead')?.classList.add('hidden');
   $('wizard').classList.remove('hidden');
+  // In the app the steps come first; today's wallpaper is shown on the last screen.
+  document.querySelector('.i-hero').after($('wizard'));
+  document.querySelector('.i-hero h1')?.classList.add('hidden');
   const canPush = Boolean(info.pushUrl) && pushSupported;
   let subscribed = false;
   if (canPush) {
@@ -109,6 +112,7 @@ async function setupWizard(info) {
       $('wDoneNotify').textContent = subscribed ? ' ve size bildirim gelir' : '';
       $('wNotifyCtl').classList.toggle('hidden', !subscribed);
     }
+    document.querySelector('.i-preview').classList.toggle('hidden', name !== 'done');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const next = (from) => go(SCREENS[SCREENS.indexOf(from) + 1] || 'done');
