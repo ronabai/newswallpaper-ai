@@ -225,7 +225,8 @@ async function githubChat(messages, withSchema) {
   });
   const text = await res.text();
   if (!res.ok) { const e = new Error(`GitHub Models HTTP ${res.status}: ${text.slice(0, 300)}`); e.status = res.status; throw e; }
-  return JSON.parse(text);
+  try { return JSON.parse(text); }
+  catch { throw new Error(`GitHub Models yanıtı JSON değil (HTTP ${res.status}, ${res.headers.get('content-type')}): ${text.slice(0, 200)}`); }
 }
 
 /** Small batches: the free tier limits input tokens per request. */
