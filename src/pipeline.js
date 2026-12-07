@@ -251,7 +251,9 @@ export async function runCheck({ trigger = 'manual', collect = true, collectOpti
       // A current wallpaper with an untranslated (English) headline is replaced by any eligible Turkish one.
       if (cur?.selection && !curUntranslated) {
         const hours = (Date.now() - new Date(cur.selection.selected_at).getTime()) / 3600_000;
-        const effective = (cur.selection.score ?? 0) - Number(getSetting('score_decay_per_hour')) * hours;
+        // If the current event was re-scored since (e.g. heuristic -> AI), its newer, lower score counts.
+        const curScore = Math.min(cur.selection.score ?? 0, getEvent(cur.event.id)?.final_score ?? Infinity);
+        const effective = curScore - Number(getSetting('score_decay_per_hour')) * hours;
         const margin = Number(getSetting('replace_margin'));
         if (best.final_score < effective + margin) {
           return finish('ok', `Yeni aday (${best.final_score}) mevcut olaydan (${effective.toFixed(1)} + ${margin} marj) yeterince önemli değil`, base);
