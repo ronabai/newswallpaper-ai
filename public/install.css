@@ -50,3 +50,6 @@ body.install {
 .i-alt h2 { font-size: 18px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .i-alt p { margin: 0; color: #b9bcc2; font-size: 15px; line-height: 1.5; }
 .i-alt a { color: var(--accent); font-weight: 600; }
+
+.i-times span:not(:last-child)::after { content: none; }
+.i-times span { color: var(--accent); }
