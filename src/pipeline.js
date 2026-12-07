@@ -210,7 +210,7 @@ export async function runCheck({ trigger = 'manual', collect = true, collectOpti
       if (needAnalysis.length) {
         try { ai = await analyzeCandidates(needAnalysis.map(({ id, arts }) => ({ index: id, articles: arts }))); }
         catch (e) {
-          if (e instanceof BudgetExceededError) log.warn('pipeline', e.message); else log.error('pipeline', 'AI analizi başarısız, sezgisel puanlamaya geçildi', e);
+          if (e instanceof BudgetExceededError) log.warn('pipeline', e.message); else log.error('pipeline', `AI analizi başarısız, sezgisel puanlamaya geçildi: ${String(e.message).slice(0, 300)}`, e);
         }
       }
       for (const { id, arts } of top) {
