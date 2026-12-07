@@ -120,7 +120,7 @@ export function aiProvider() {
   if (config.mockMode === 'false') return config.openaiApiKey ? 'openai' : 'cloudflare';
   if (config.openaiApiKey) return 'openai';
   if (cfReady()) return 'cloudflare';
-  if (config.githubModels.token) return 'github';
+  // GitHub Models is opt-in only (AI_PROVIDER=github): on 2026-12-07 models.github.ai answered every request with a plain "OK".
   return 'none';
 }
 

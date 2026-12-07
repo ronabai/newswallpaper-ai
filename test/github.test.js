@@ -9,7 +9,7 @@ import path from 'node:path';
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'nw-gh-'));
 process.env.ADMIN_PASSWORD = 'x';
 process.env.SCHEDULER_ENABLED = 'false';
-delete process.env.AI_PROVIDER;
+process.env.AI_PROVIDER = 'github';
 delete process.env.OPENAI_API_KEY;
 delete process.env.CF_ACCOUNT_ID;
 delete process.env.CF_API_TOKEN;
@@ -40,7 +40,7 @@ function fakeModels({ rejectSchema = false } = {}) {
   return calls;
 }
 
-test('GitHub Models is chosen automatically when only its token is set', () => {
+test('GitHub Models is used when selected explicitly', () => {
   assert.equal(aiProvider(), 'github');
   assert.equal(ai.canGenerateImages(), false);
 });
