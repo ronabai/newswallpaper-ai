@@ -90,7 +90,7 @@ async function sendPush(env, sub, message) {
 }
 
 async function broadcast(env, message) {
-  let cursor, sent = 0, removed = 0;
+  let cursor, sent = 0, removed = 0; const failed = [];
   do {
     const page = await env.KV.list({ prefix: 'sub:', cursor });
     for (const { name } of page.keys) {
@@ -99,12 +99,16 @@ async function broadcast(env, message) {
       try {
         const status = await sendPush(env, sub, message);
         if (status === 404 || status === 410) { await env.KV.delete(name); removed++; } else if (status < 300) sent++;
-        else console.log('push', status, new URL(sub.endpoint).host);
-      } catch (e) { console.log('push error', e.message); }
+        else { failed.push(status); console.log('push', status, new URL(sub.endpoint).host); }
+      } catch (e) { failed.push(e.message); console.log('push error', e.message); }
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   console.log(`bildirim: "${message.title}" -> ${sent} gönderildi, ${removed} silindi`);
+  // Delivery log for diagnosis (last 20 broadcasts; no endpoints stored).
+  const log = (await env.KV.get('log', 'json')) || [];
+  log.push({ at: new Date().toISOString(), title: message.title, body: message.body, sent, removed, failed });
+  await env.KV.put('log', JSON.stringify(log.slice(-20)));
 }
 
 // ------------------------------------------------------------------ what to notify
