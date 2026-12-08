@@ -82,7 +82,7 @@ async function sendPush(env, sub, message) {
       'content-type': 'application/octet-stream',
       ttl: '86400',
       urgency: 'high',
-      topic: (message.tag || 'news').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'news',
+      // No Topic header: Apple rejects topics it cannot base64url-decode ("wallpaper" -> 400 BadWebPushTopic).
     },
     body,
   });
