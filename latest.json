@@ -1,0 +1,39 @@
+{
+  "id": "2026-12-10-747-e05a4c",
+  "sha256": "194634769279474364f1a2d2575d80f7d0182edce505367af2af54919405f2c2",
+  "image_url": "https://ronabai.github.io/newswallpaper-ai/images/2026-12-10-747-e05a4c.jpg",
+  "download_url": "https://ronabai.github.io/newswallpaper-ai/latest.jpg?v=2026-12-10-747-e05a4c",
+  "headline": "Ukrayna'da Rus saldırıları sonucu en az 29 kişi öldü",
+  "summary": "Ukrayna'da Rus saldırıları sonucu en az 29 kişi öldü, yetkililer saldırıyı kınadı",
+  "category": "Doğal Afet",
+  "score": 81,
+  "sources": [
+    {
+      "org": "AA",
+      "url": "https://www.aa.com.tr/tr/dunya/rusya-ukraynanin-enerji-ve-ulasim-altyapi-tesislerini-vurduk/4156738"
+    },
+    {
+      "org": "UN",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168984"
+    },
+    {
+      "org": "BBC",
+      "url": "https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "org": "DW",
+      "url": "https://www.dw.com/en/ukrainian-general-among-those-killed-in-car-blast-in-kyiv/a-80200258?maca=en-rss-en-all-1573-rdf"
+    }
+  ],
+  "updated_at": "2026-12-12T18:07:51.934Z",
+  "ai_generated": true,
+  "image": {
+    "source_type": "ai",
+    "credit": null,
+    "license": null,
+    "license_url": null,
+    "source_url": null,
+    "representative": false
+  },
+  "mock": false
+}
