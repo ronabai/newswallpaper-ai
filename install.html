@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <meta name="apple-mobile-web-app-title" content="NewsWallpaper">
+  <title>NewsWallpaper AI — iPhone'a Ekle</title>
+  <meta name="description" content="Dünyanın en önemli gelişmesi, her gün kilit ekranınızda.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="install.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body class="install">
+  <main class="i-wrap">
+    <header class="i-hero">
+      <div class="brand"><span class="dot"></span>NewsWallpaper AI</div>
+      <h1>Dünyanın en önemli gelişmesi,<br>kilit ekranınızda.</h1>
+      <p class="i-lead">Haber okumanıza gerek yok. Gündemi değiştiren bir gelişme olduğunda duvar kâğıdınız kendiliğinden güncellenir.</p>
+    </header>
+
+    <section class="i-preview" aria-label="Bugünün duvar kâğıdı">
+      <div class="i-phone">
+        <img id="preview" alt="Bugünün duvar kâğıdı" class="hidden">
+        <div class="i-clock"><div id="pDate"></div><div id="pTime"></div></div>
+      </div>
+      <p id="previewCaption" class="muted i-caption"></p>
+    </section>
+
+    <div id="notIphone" class="i-note hidden">
+      Bu sayfayı <b>iPhone'unuzda Safari</b> ile açın. Adres: <span id="pageUrl" class="i-url"></span>
+    </div>
+
+    <!-- Safari on iPhone: one button, then a guide to Add to Home Screen (iOS has no API to open that sheet). -->
+    <section id="start" class="i-start hidden">
+      <button id="startBtn" class="btn primary i-cta" type="button">Kur</button>
+      <p class="muted i-small">Kurulum yaklaşık 1 dakika: ana ekrana ekleyin, sonra uygulama sizi adım adım götürür.</p>
+      <button id="classicBtn" class="i-link" type="button">Ana ekrana eklemeden yalnızca duvar kâğıdı →</button>
+    </section>
+
+    <div id="a2hs" class="i-sheet hidden" role="dialog" aria-labelledby="a2hsTitle">
+      <div class="i-sheet-card">
+        <button id="a2hsClose" class="i-sheet-x" type="button" aria-label="Kapat">×</button>
+        <h2 id="a2hsTitle">Ana ekrana ekleyin</h2>
+        <ol class="i-big">
+          <li>Aşağıdaki <b>Paylaş</b> <span class="i-share">⬆︎</span> düğmesine dokunun <span class="muted">(görünmüyorsa <b>•••</b> → Paylaş)</span></li>
+          <li><b>Ana Ekrana Ekle</b> <span class="muted">(Add to Home Screen)</span></li>
+          <li>Sağ üstte <b>Ekle</b>, sonra ana ekrandaki <b>NewsWallpaper</b> simgesini açın</li>
+        </ol>
+      </div>
+      <div class="i-arrow" aria-hidden="true">↓</div>
+    </div>
+
+    <!-- Opened from the Home Screen: a wizard, one decision per screen. -->
+    <section id="wizard" class="i-wizard hidden" aria-live="polite">
+      <div class="i-dots"><span data-dot="notify"></span><span data-dot="shortcut"></span><span data-dot="auto"></span></div>
+
+      <div class="i-screen" data-screen="notify">
+        <h2>Son dakika bildirimleri</h2>
+        <p>Gündem değiştiğinde ve çok önemli bir gelişme olduğunda haber verelim mi?</p>
+        <button id="wNotify" class="btn primary i-cta" type="button">Bildirimlere izin ver</button>
+        <button class="i-link" data-next type="button">Şimdi değil</button>
+        <p id="wNotifyMsg" class="muted i-small"></p>
+      </div>
+
+      <div class="i-screen" data-screen="shortcut">
+        <h2>Duvar kâğıdını ekleyin</h2>
+        <p>Açılan ekranda <b>Kestirme Ekle</b> deyin. Sonra kestirmeye bir kez dokunup <b>Her Zaman İzin Ver</b> deyin: duvar kâğıdınız hemen değişir.</p>
+        <a id="wShortcut" class="btn primary i-cta" href="#">iPhone'a Ekle</a>
+        <button id="wShortcutDone" class="btn i-cta hidden" data-next type="button">Ekledim, devam →</button>
+      </div>
+
+      <div class="i-screen" data-screen="auto">
+        <h2>Günde 3 kez güncellensin</h2>
+        <p>Kestirmeler'de <b>Otomasyon</b> → <b>+</b> → <b>Günün Saati</b> → saat · <b>Günlük</b> → <b>Hemen Çalıştır</b> → <b>Haber Duvar Kâğıdı</b>. Bunu şu saatler için yapın:</p>
+        <div class="i-path i-times"><span>07:30</span><span>12:30</span><span>18:30</span></div>
+        <a class="btn i-cta" href="shortcuts://">Kestirmeler'i Aç</a>
+        <button class="btn primary i-cta" data-next type="button">Bitti</button>
+      </div>
+
+      <div class="i-screen" data-screen="done">
+        <h2>Hazırsınız ✓</h2>
+        <p>Önemli bir gelişme olduğunda duvar kâğıdınız güncellenir<span id="wDoneNotify"></span>.</p>
+        <div id="wNotifyCtl" class="i-btnrow hidden">
+          <button id="wTest" class="btn" type="button">Test bildirimi</button>
+          <button id="wOff" class="btn" type="button">Bildirimleri kapat</button>
+        </div>
+        <p id="wDoneMsg" class="muted i-small"></p>
+        <button id="wRestart" class="i-link" type="button">Kurulumu baştan göster</button>
+      </div>
+    </section>
+
+    <ol class="i-steps">
+      <li class="i-step">
+        <span class="i-num">1</span>
+        <div>
+          <h2>Kestirmeyi ekleyin</h2>
+          <p>Düğmeye dokunun, sonra <b>“Kestirme Ekle”</b> deyin.</p>
+          <a id="addBtn" class="btn primary i-cta hidden" href="#">iPhone'a Ekle</a>
+          <div id="manual" class="i-manual hidden">
+            <p>Kestirmeyi 1 dakikada kendiniz oluşturun:</p>
+            <ol class="i-mini">
+              <li><b>Adresi Kopyala</b>'ya, ardından <b>Kestirmeler'i Aç</b>'a dokunun.</li>
+              <li><b>Eylem Ekle</b> → <b>URL'nin İçeriğini Al</b> eylemini ekleyin. URL alanına basılı tutup <b>Yapıştır</b> deyin.</li>
+              <li>Altına <b>Duvar Kâğıdı Fotoğrafını Ayarla</b> eylemini ekleyin. <b>Kilit Ekranı</b>'nı seçin; eylemi açıp <b>Önizlemeyi Göster</b> ve <b>Konuyu Kırp</b>'ı kapatın.</li>
+              <li>Üstteki adı <b>Haber Duvar Kâğıdı</b> yapın ve <b>Bitti</b>'ye dokunun.</li>
+            </ol>
+            <div class="i-btnrow">
+              <button id="copyBtn" class="btn primary" type="button">Adresi Kopyala</button>
+              <a class="btn" href="shortcuts://create-shortcut">Kestirmeler'i Aç</a>
+            </div>
+            <p class="muted i-small">Adres: <span id="imgUrl" class="i-url"></span></p>
+          </div>
+          <p id="notReady" class="i-soon hidden">Kurulum bağlantısı hazırlanıyor. Kısa süre sonra tekrar bakın.</p>
+        </div>
+      </li>
+      <li class="i-step">
+        <span class="i-num">2</span>
+        <div>
+          <h2>Bir kez çalıştırıp izin verin</h2>
+          <p><b>Haber Duvar Kâğıdı</b>'na dokunun ve <b>“Her Zaman İzin Ver”</b> deyin. Duvar kâğıdınız hemen değişir.</p>
+        </div>
+      </li>
+      <li class="i-step">
+        <span class="i-num">3</span>
+        <div>
+          <h2>Günde 3 kez güncellensin <span class="i-time">1,5 dk</span></h2>
+          <p>Haberler her saat güncellenir; telefonunuzun da yeni haberi alması için aynı otomasyonu <b>3 saat için</b> kurun:</p>
+          <div class="i-path">
+            <span>Otomasyon</span><span>+</span><span>Günün Saati</span><span>Saat · Günlük</span><span>Hemen Çalıştır</span><span>Haber Duvar Kâğıdı</span>
+          </div>
+          <a class="btn i-cta-secondary" href="shortcuts://">Kestirmeler'i Aç</a>
+          <div class="i-path i-times"><span>07:30</span><span>12:30</span><span>18:30</span></div>
+          <p class="muted i-small">Daha sık güncellenmesini isterseniz <b>Günün Saati</b> yerine <b>Uygulama → Açıldığında</b> seçip sık kullandığınız bir uygulamayı (ör. WhatsApp) seçin: o uygulamayı her açtığınızda duvar kâğıdı güncellenir.</p>
+        </div>
+      </li>
+      <li class="i-step" id="notifyStep">
+        <span class="i-num">4</span>
+        <div>
+          <h2>Son dakika bildirimleri <span class="i-time">isteğe bağlı</span></h2>
+          <p>Gündem değiştiğinde ve çok önemli bir gelişme olduğunda telefonunuza bildirim gelsin.</p>
+          <div id="nAddHome" class="hidden">
+            <p class="i-small">iPhone'da bildirim için sayfayı bir kez ana ekrana eklemeniz gerekir:</p>
+            <div class="i-path"><span>Paylaş <b>⬆︎</b></span><span>Ana Ekrana Ekle</span><span>Ekle</span></div>
+            <p class="muted i-small">Sonra ana ekrandaki <b>NewsWallpaper</b> simgesini açıp buradaki düğmeye dokunun.</p>
+          </div>
+          <button id="nEnable" class="btn primary i-cta hidden" type="button">Bildirimlere izin ver</button>
+          <div id="nOn" class="hidden">
+            <p class="i-ok">Bildirimler açık ✓</p>
+            <div class="i-btnrow">
+              <button id="nTest" class="btn" type="button">Test bildirimi</button>
+              <button id="nOff" class="btn" type="button">Kapat</button>
+            </div>
+          </div>
+          <p id="nMsg" class="muted i-small"></p>
+        </div>
+      </li>
+    </ol>
+
+    <section id="topOption" class="i-alt hidden" aria-labelledby="topTitle">
+      <h2 id="topTitle">Alternatif: Günün 5 haberi <span class="i-time">her kilitlemede değişir</span></h2>
+      <p>Tek haber yerine günün en önemli 5 haberini görmek isterseniz bu kestirmeyi kullanın. iPhone, telefonu her kilitlediğinizde sıradaki haberi gösterir. <span class="muted">(iOS 17.1 ve sonrası)</span></p>
+      <ol class="i-mini">
+        <li><b>Fotoğraflar</b> uygulamasında <b>Haber Duvar Kâğıdı</b> adında boş bir albüm oluşturun.</li>
+        <li><a id="addTopBtn" href="#">Günün 5 Haberi kestirmesini ekleyin</a> ve bir kez çalıştırın. İzin sorarsa <b>Her Zaman İzin Ver</b>, silme sorarsa <b>Her Zaman Sil</b> deyin (eski haberler albümden kaldırılır).</li>
+        <li>Kilit ekranına basılı tutun → <b>+</b> → <b>Fotoğraf Karıştırma</b> → <b>Albüm: Haber Duvar Kâğıdı</b> → sıklık: <b>Kilitlemede</b>.</li>
+        <li>Otomasyon (yukarıdaki 3. adım) için <b>Günün 5 Haberi</b> kestirmesini seçin.</li>
+      </ol>
+    </section>
+
+    <section class="i-faq">
+      <details>
+        <summary>Neden bir uygulama değil de “Kestirme”?</summary>
+        <p>iPhone'da duvar kâğıdını değiştirme izni yalnızca Apple'ın Kestirmeler uygulamasına verilir; App Store uygulamaları bunu yapamaz. Bu yüzden Apple'ın desteklediği tek yöntemi kullanıyoruz.</p>
+      </details>
+      <details>
+        <summary>Neden izin ve otomasyonu ben açmalıyım?</summary>
+        <p>Apple, hiçbir uygulamanın veya bağlantının sizin onayınız olmadan telefonunuzda otomatik görev kurmasına izin vermez. Bu adımlar bir kez yapılır.</p>
+      </details>
+      <details>
+        <summary>Hangi verilerim kullanılıyor?</summary>
+        <p>Hiçbiri. Kestirme yalnızca güncel görseli indirip duvar kâğıdı yapar. Hesap, konum veya kişisel bilgi istenmez.</p>
+      </details>
+      <details>
+        <summary>Görseller nereden geliyor?</summary>
+        <p>Lisansı kontrol edilmiş telifsiz fotoğraflar (Wikimedia, NASA, Openverse) veya soyut tasarımlar. Savaş ve afet haberlerinde gerçek fotoğraf kullanılmaz. Kaynak ve lisans görselin altında yazar.</p>
+      </details>
+      <details>
+        <summary>Nasıl kaldırırım?</summary>
+        <p>Kestirmeler'de <b>Haber Duvar Kâğıdı</b>'nı ve Otomasyon sekmesindeki görevi silmeniz yeterli.</p>
+      </details>
+    </section>
+
+    <footer class="i-foot muted">
+      <a href="./">Günün haberi ve geçmiş</a>
+    </footer>
+  </main>
+  <script src="install.js" type="module"></script>
+</body>
+</html>

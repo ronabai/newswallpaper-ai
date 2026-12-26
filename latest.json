@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-25-3671-e0023c",
+  "sha256": "f742c890ccf897443b16e8ffe350b8031058f1555f49d8515ccded9e7262b220",
+  "image_url": "https://ronabai.github.io/newswallpaper-ai/images/2026-12-25-3671-e0023c.jpg",
+  "download_url": "https://ronabai.github.io/newswallpaper-ai/latest.jpg?v=2026-12-25-3671-e0023c",
+  "headline": "ABD'nin Küba'ya askeri müdahale planları tartışılıyor",
+  "summary": "ABD Başkanı Donald Trump, Küba'ya yönelik askeri eylem planları olduğunu ancak şu an için böyle bir adım atılmayacağını söyledi.",
+  "category": "Siyaset",
+  "score": 74,
+  "sources": [
+    {
+      "org": "BBC",
+      "url": "https://www.bbc.com/turkce/articles/cklyy480g38qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "org": "AA",
+      "url": "https://www.aa.com.tr/en/americas/us-envoy-signals-growing-pressure-on-cuba-as-trump-weighs-options-report/4171333"
+    },
+    {
+      "org": "DW",
+      "url": "https://www.dw.com/en/trump-doesn-t-rule-out-us-military-action-against-cuba/a-80293716?maca=en-rss-en-all-1573-rdf"
+    }
+  ],
+  "updated_at": "2026-12-25T19:40:40.498Z",
+  "ai_generated": true,
+  "image": {
+    "source_type": "ai",
+    "credit": null,
+    "license": null,
+    "license_url": null,
+    "source_url": null,
+    "representative": false
+  },
+  "mock": false
+}
