@@ -1,0 +1,35 @@
+{
+  "id": "2027-01-02-5265-94dcae",
+  "sha256": "f766a9e3c8605ca18b0f6aabcbaa120481a85d640f02c8b86b29459c2ce409e4",
+  "image_url": "https://ronabai.github.io/newswallpaper-ai/images/2027-01-02-5265-94dcae.jpg",
+  "download_url": "https://ronabai.github.io/newswallpaper-ai/latest.jpg?v=2027-01-02-5265-94dcae",
+  "headline": "İsrail ve ABD'nin İran'a yönelik son saldırıları: İran'ın Yüksek Lideri Mojtaba Khamenei'…",
+  "summary": "İsrail, ABD'ye İran'ın Yüksek Lideri Mojtaba Khamenei'nin hedef alınan komplekste olduğu konusunda 'güçlü işaretler' olduğunu bildirdi.",
+  "category": "Bilim ve Teknoloji",
+  "score": 85,
+  "sources": [
+    {
+      "org": "AA",
+      "url": "https://www.aa.com.tr/en/middle-east/iran-s-top-diplomat-says-hes-confident-supreme-leader-khamenei-is-fine-amid-us-israeli-strikes/4180307"
+    },
+    {
+      "org": "DW",
+      "url": "https://www.dw.com/en/india-news-us-israel-strikes-on-iran-raise-concerns-for-india/live-80334337?maca=en-rss-en-all-1573-rdf"
+    },
+    {
+      "org": "BBC",
+      "url": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss"
+    }
+  ],
+  "updated_at": "2027-01-02T13:07:47.317Z",
+  "ai_generated": true,
+  "image": {
+    "source_type": "ai",
+    "credit": null,
+    "license": null,
+    "license_url": null,
+    "source_url": null,
+    "representative": false
+  },
+  "mock": false
+}

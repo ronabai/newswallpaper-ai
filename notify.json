@@ -1,0 +1,31 @@
+{
+  "generated_at": "2027-01-02T15:07:35.187Z",
+  "url": "https://ronabai.github.io/newswallpaper-ai/",
+  "wallpaper": {
+    "id": "2027-01-02-5265-94dcae",
+    "event_id": 5265,
+    "headline": "İsrail ve ABD'nin İran'a yönelik son saldırıları: İran'ın Yüksek Lideri Mojtaba Khamenei'…"
+  },
+  "breaking": [
+    {
+      "id": 5265,
+      "headline": "İsrail ve ABD'nin İran'a yönelik son saldırıları: İran'ın Yüksek Lideri Mojtaba Khamenei'…",
+      "score": 85
+    },
+    {
+      "id": 5256,
+      "headline": "İran'da patlama sesleri duyuldu",
+      "score": 84
+    },
+    {
+      "id": 5258,
+      "headline": "ABD ve İsrail'in İran'a yönelik saldırıları ve Tahran'ın misillemesi bildirildi",
+      "score": 84
+    },
+    {
+      "id": 4895,
+      "headline": "İran, ABD-İsrail saldırılarına misilleme doing",
+      "score": 80
+    }
+  ]
+}
